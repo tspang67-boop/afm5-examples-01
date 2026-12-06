@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가계부 탐정 11월 사건 파일</title>
+<style>
+/* VOICE everyday, with a wink: a police case file for one month of spending
+   IDEA a detective's case board: police tape, a wanted poster for the culprit, evidence charts
+   PICTURE the wanted poster for 배달, plus the daily spending chart with the culprit's share in red
+   COLOUR paper white, ink black, police-tape yellow, culprit red
+   TYPE Pretendard/Malgun Gothic heavy for headlines, same family for text
+   LAYOUT laptop: poster left, verdict + 3 operations right, then figures row, then two charts side by side; phone: stacked in that order */
+:root{color-scheme:light;--bg:#f4f3ef;--paper:#ffffff;--ink:#16161a;--muted:#5d5d66;--line:#d9d7d0;--tape:#f6c700;--red:#d92b1f;--red-soft:#fbe3e0;--grey:#3a3a42}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.tape{background:repeating-linear-gradient(-45deg,var(--tape) 0 28px,#111 28px 56px);height:14px}
+.tape-label{background:var(--tape);color:#111;font-weight:900;letter-spacing:.06em;text-align:center;padding:8px 16px;font-size:15px;border-block:3px solid #111}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;font-weight:900}
+.lede{color:var(--muted);margin-top:10px;max-width:62ch}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:800;margin-bottom:14px}
+.note{font-size:13px;color:var(--muted)}
+
+/* report */
+.report{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;margin-top:26px;align-items:stretch}
+.wanted{background:#fffdf6;border:3px solid #111;padding:18px 20px 20px;text-align:center;position:relative;box-shadow:8px 8px 0 #111}
+.wanted .w-top{font-size:46px;font-weight:900;letter-spacing:.14em;line-height:1}
+.wanted .w-sub{font-weight:800;margin:6px 0 12px;font-size:14px}
+.wanted svg{width:100%;height:auto;display:block;border:2px solid #111;background:#fff}
+.wanted .w-name{font-size:30px;font-weight:900;margin-top:12px;color:var(--red)}
+.wanted .w-crime{font-size:14px;margin-top:4px}
+.wanted .w-bounty{margin-top:12px;border-top:2px dashed #111;padding-top:10px;font-size:13px}
+.wanted .w-bounty b{display:block;font-size:26px;font-weight:900}
+.stamp{position:absolute;top:108px;right:-12px;transform:rotate(12deg);border:3px solid var(--red);color:var(--red);font-weight:900;padding:2px 10px;font-size:15px;background:#fffdf6}
+.verdict{background:var(--paper);border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:18px}
+.verdict .who{font-size:clamp(22px,2.6vw,28px);font-weight:900;line-height:1.3}
+.verdict .who em{font-style:normal;color:var(--red)}
+.evidence{display:grid;gap:6px;font-size:15px}
+.evidence li{list-style:none;padding-left:22px;position:relative}
+.evidence li::before{content:"";position:absolute;left:4px;top:9px;width:8px;height:8px;background:var(--red)}
+.ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.op{border:2px solid #111;padding:14px;background:#fff}
+.op .n{display:inline-block;background:#111;color:var(--tape);font-weight:900;font-size:13px;padding:1px 8px;margin-bottom:8px}
+.op h3{font-size:17px;line-height:1.3;margin-bottom:6px}
+.op p{font-size:14px;color:var(--muted)}
+.op .save{margin-top:8px;font-weight:900;font-size:18px;white-space:nowrap}
+.goal{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;font-size:15px;border-top:1px solid var(--line);padding-top:14px}
+.goal b{font-size:22px;font-weight:900}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px}
+.fig-box{background:var(--paper);border:1px solid var(--line);padding:16px 18px}
+.fig-box .k{font-size:14px;color:var(--muted)}
+.fig-box .v{font-size:clamp(24px,2.6vw,30px);font-weight:900;letter-spacing:-.02em;white-space:nowrap}
+.fig-box.hot .v{color:var(--red)}
+
+/* charts */
+.charts{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
+.panel{background:var(--paper);border:1px solid var(--line);padding:20px}
+.bars{display:grid;gap:10px}
+.bar-row{display:grid;grid-template-columns:3.2em minmax(0,1fr) 9.6em;gap:10px;align-items:center;font-size:15px}
+.bar-row .track{height:22px;background:#eeede8}
+.bar-row .fill{height:100%;background:var(--grey)}
+.bar-row.culprit .fill{background:var(--red)}
+.bar-row.culprit .lab{color:var(--red);font-weight:900}
+.bar-row .val{font-size:14px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.bar-row .val small{color:var(--muted);margin-left:6px}
+.chart{position:relative;height:300px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart svg text{font-size:13px;fill:var(--muted);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.legend{display:flex;gap:16px;font-size:14px;margin-bottom:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+
+/* top3 */
+.top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.t{background:var(--paper);border:1px solid var(--line);padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.t .rank{grid-row:span 2;font-size:34px;font-weight:900;color:#c9c6bc;line-height:1}
+.t .amt{font-size:22px;font-weight:900;white-space:nowrap}
+.t .what{font-size:14px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted);text-align:center;padding:28px 16px 36px}
+
+@media (max-width:900px){
+  .report,.charts{grid-template-columns:1fr}
+  .wanted{max-width:360px;margin:0 auto 8px;width:100%}
+  .ops,.top3{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){.bar-row .fill{transition:width .8s ease}}
+</style>
+</head>
+<body>
+<div class="tape"></div>
+<div class="tape-label">수사 중 · KEEP OUT · 2026년 11월 지출 사건</div>
+<div class="tape"></div>
+
+<main>
+<section class="band">
+  <div class="wrap">
+    <h1>11월에 사라진 113만 원,<br>범인은 배달이었다</h1>
+    <p class="lede">한 달 동안 쓴 52건의 지출을 모두 조사했습니다. 숫자는 같은 폴더의 budget.xlsx 「카테고리별 합계」 시트와 일치합니다.</p>
+
+    <div class="report">
+      <div class="wanted">
+        <span class="stamp">검거 대상</span>
+        <div class="w-top">WANTED</div>
+        <div class="w-sub">현상수배 · 지갑 털이 상습범</div>
+        <svg viewBox="0 0 300 220" role="img" aria-label="배달 오토바이를 탄 수배범 그림">
+          <rect width="300" height="220" fill="#fff"/>
+          <g stroke="#ddd" stroke-width="1">
+            <line x1="0" y1="40" x2="300" y2="40"/><line x1="0" y1="80" x2="300" y2="80"/>
+            <line x1="0" y1="120" x2="300" y2="120"/><line x1="0" y1="160" x2="300" y2="160"/>
+          </g>
+          <!-- scooter -->
+          <circle cx="78" cy="176" r="26" fill="#111"/><circle cx="78" cy="176" r="10" fill="#fff"/>
+          <circle cx="222" cy="176" r="26" fill="#111"/><circle cx="222" cy="176" r="10" fill="#fff"/>
+          <path d="M70 150h120l30 26h-40l-14-12H96z" fill="#d92b1f"/>
+          <path d="M190 150l18-56h14l-12 56z" fill="#111"/>
+          <rect x="200" y="86" width="34" height="8" rx="4" fill="#111"/>
+          <!-- delivery box -->
+          <rect x="44" y="92" width="70" height="56" rx="4" fill="#d92b1f" stroke="#111" stroke-width="3"/>
+          <text x="79" y="127" text-anchor="middle" font-size="18" font-weight="900" fill="#fff" style="stroke:none">배달</text>
+          <!-- rider -->
+          <path d="M128 148l10-50h40l6 50z" fill="#111"/>
+          <circle cx="158" cy="76" r="24" fill="#111"/>
+          <rect x="140" y="68" width="40" height="12" rx="6" fill="#f6c700"/>
+          <path d="M176 104l30-6" stroke="#111" stroke-width="10" stroke-linecap="round"/>
+          <!-- money flying -->
+          <g fill="#2f8f4e" stroke="#111" stroke-width="2">
+            <rect x="236" y="30" width="40" height="22" rx="2" transform="rotate(-16 256 41)"/>
+            <rect x="250" y="70" width="40" height="22" rx="2" transform="rotate(10 270 81)"/>
+            <rect x="214" y="10" width="34" height="18" rx="2" transform="rotate(8 231 19)"/>
+          </g>
+        </svg>
+        <div class="w-name">배달 (12회)</div>
+        <div class="w-crime">죄목: 퇴근 후 지갑 무단 침입 (2.5일에 1번)</div>
+        <div class="w-bounty">현상금 (다음 달 되찾을 돈)<b id="bounty">0원</b></div>
+      </div>
+
+      <div class="verdict">
+        <p class="who">이번 달 돈이 샌 범인은 <em>배달</em>입니다.<br>장보기·식당을 합친 식비보다 <span id="vsFood">0원</span> 더 썼습니다.</p>
+        <ul class="evidence" id="evidence"></ul>
+        <div>
+          <h2>다음 달 작전 3가지</h2>
+          <div class="ops" id="ops"></div>
+        </div>
+        <p class="goal">다음 달 지출 목표 <b id="goalAmt">0원</b> <span class="note" id="goalNote"></span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="figs" id="figs"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap charts">
+    <div class="panel">
+      <h2>카테고리별 비율: 배달이 4분의 1 이상</h2>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="panel">
+      <h2 id="flowTitle">날짜별 지출 흐름</h2>
+      <div class="legend"><span><i style="background:var(--red)"></i>배달</span><span><i style="background:var(--grey)"></i>그 밖의 지출</span></div>
+      <div class="chart" id="chart"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>가장 큰 지출 TOP 3</h2>
+    <div class="top3" id="top3"></div>
+  </div>
+</section>
+</main>
+
+<footer>※ 실제 내역이 아니라 「1인 가구 직장인」을 가정한 가상 데이터입니다. 개인정보(카드번호·계좌·이름·연락처)는 들어 있지 않습니다.</footer>
+
+<script>
+{
+const raw = `2026-11-01|이마트 장보기|식비|48200
+2026-11-01|배달의민족 (치킨)|배달|24000
+2026-11-01|넷플릭스|구독|17000
+2026-11-02|스타벅스|카페|6100
+2026-11-03|김밥천국|식비|8500
+2026-11-03|교통카드 충전|교통|50000
+2026-11-04|메가커피|카페|2000
+2026-11-04|쿠팡이츠 (마라탕)|배달|18500
+2026-11-05|GS25 편의점|식비|6300
+2026-11-05|유튜브 프리미엄|구독|14900
+2026-11-06|투썸플레이스|카페|12800
+2026-11-06|다이소|기타|7000
+2026-11-07|배달의민족 (피자)|배달|27900
+2026-11-08|홈플러스 장보기|식비|52700
+2026-11-09|스타벅스|카페|6100
+2026-11-09|요기요 (족발)|배달|36000
+2026-11-10|무신사 (니트)|쇼핑|59000
+2026-11-10|쿠팡 와우 멤버십|구독|7890
+2026-11-11|메가커피|카페|2000
+2026-11-11|쿠팡 (생활용품)|쇼핑|23400
+2026-11-12|회사 앞 국밥집|식비|9000
+2026-11-12|배달의민족 (떡볶이)|배달|19800
+2026-11-13|이디야커피|카페|4500
+2026-11-13|헬스장 월 회비|기타|60000
+2026-11-14|쿠팡이츠 (초밥)|배달|31500
+2026-11-15|이마트 장보기|식비|41600
+2026-11-15|멜론|구독|10900
+2026-11-16|스타벅스|카페|11400
+2026-11-17|배달의민족 (치킨)|배달|23000
+2026-11-17|교통카드 충전|교통|50000
+2026-11-18|메가커피|카페|2000
+2026-11-18|친구 결혼 축의금|기타|50000
+2026-11-19|CU 편의점|식비|5800
+2026-11-20|폴바셋|카페|7300
+2026-11-20|디즈니플러스|구독|9900
+2026-11-21|쿠팡이츠 (버거)|배달|16900
+2026-11-21|카카오T 택시|교통|14200
+2026-11-22|동네 분식집|식비|12000
+2026-11-22|미용실|기타|25000
+2026-11-23|스타벅스|카페|6100
+2026-11-23|배달의민족 (짜장면)|배달|22500
+2026-11-24|올리브영|쇼핑|18900
+2026-11-25|메가커피|카페|2000
+2026-11-25|요기요 (피자)|배달|29900
+2026-11-26|홈플러스 장보기|식비|39400
+2026-11-27|투썸플레이스|카페|9800
+2026-11-27|쿠팡 블랙프라이데이 (이어폰)|쇼핑|89000
+2026-11-28|배달의민족 (치킨)|배달|24000
+2026-11-28|카카오T 택시|교통|11800
+2026-11-29|회사 앞 백반집|식비|9500
+2026-11-30|스타벅스|카페|6100
+2026-11-30|쿠팡이츠 (보쌈)|배달|34000`;
+
+const rows = raw.split('\n').map(l => { const [d, place, cat, amt] = l.split('|'); return { d, day: +d.slice(8), place, cat, amt: +amt }; });
+const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+const sum = a => a.reduce((s, r) => s + r.amt, 0);
+const $ = id => document.getElementById(id);
+
+const total = sum(rows);
+const byCat = {};
+rows.forEach(r => { (byCat[r.cat] ||= { sum: 0, n: 0 }); byCat[r.cat].sum += r.amt; byCat[r.cat].n++; });
+const cats = Object.entries(byCat).sort((a, b) => b[1].sum - a[1].sum);
+const del = byCat['배달'];
+const delAvg = del.sum / del.n;
+
+// operations (savings are derived from the data)
+const cafes = rows.filter(r => r.cat === '카페');
+const pricey = cafes.filter(r => !r.place.includes('메가커피'));
+const priceyAvg = sum(pricey) / pricey.length;
+const cafeSave = sum(pricey) - (priceyAvg * 4 + (pricey.length - 4) * 2000);
+const subCut = rows.filter(r => r.place === '멜론' || r.place === '디즈니플러스');
+const ops = [
+  { t: '배달은 주 1회만', p: `월 ${del.n}회를 4회로. 나머지는 금요일 밀프렙 도시락으로.`, save: delAvg * (del.n - 4) },
+  { t: '비싼 카페는 주 1회', p: `메가커피 말고 ${pricey.length}회 간 카페를 4회로, 나머지는 2,000원 커피로.`, save: cafeSave },
+  { t: '겹치는 구독 해지', p: '멜론(유튜브 프리미엄과 겹침), 디즈니플러스(넷플릭스와 겹침).', save: sum(subCut) }
+];
+const totalSave = ops.reduce((s, o) => s + o.save, 0);
+
+$('bounty').textContent = won(totalSave);
+$('vsFood').textContent = won(del.sum - byCat['식비'].sum);
+$('evidence').innerHTML = [
+  `배달 ${del.n}회, 합계 ${won(del.sum)} (전체의 ${(del.sum / total * 100).toFixed(1)}%)`,
+  `한 번 시킬 때마다 평균 ${won(delAvg)}`,
+  `카테고리 1위. 2위 식비(${won(byCat['식비'].sum)})는 장보기와 식당을 모두 합친 금액`
+].map(t => `<li>${t}</li>`).join('');
+$('ops').innerHTML = ops.map((o, i) => `<div class="op"><span class="n">작전 ${i + 1}</span><h3>${o.t}</h3><p>${o.p}</p><div class="save">-${won(o.save)}</div></div>`).join('');
+$('goalAmt').textContent = won(total - totalSave);
+$('goalNote').textContent = `이번 달 ${won(total)}에서 ${won(totalSave)} 줄이기 (${(totalSave / total * 100).toFixed(1)}%)`;
+
+// figures
+const days = 30;
+$('figs').innerHTML = [
+  ['총 지출', won(total), ''],
+  ['배달 비중', (del.sum / total * 100).toFixed(1) + '%', 'hot'],
+  ['하루 평균', won(total / days), ''],
+  ['지출 건수', rows.length + '건', '']
+].map(([k, v, c]) => `<div class="fig-box ${c}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+
+// category bars
+const max = cats[0][1].sum;
+$('bars').innerHTML = cats.map(([c, v]) =>
+  `<div class="bar-row ${c === '배달' ? 'culprit' : ''}"><span class="lab">${c}</span><div class="track"><div class="fill" style="width:${v.sum / max * 100}%"></div></div><span class="val">${won(v.sum)}<small>${(v.sum / total * 100).toFixed(1)}%</small></span></div>`
+).join('');
+
+// top 3
+const top = [...rows].sort((a, b) => b.amt - a.amt).slice(0, 3);
+$('top3').innerHTML = top.map((r, i) => `<div class="t"><span class="rank">${i + 1}</span><span class="amt">${won(r.amt)}</span><span class="what">${r.d.slice(5).replace('-', '/')} · ${r.place} · ${r.cat}</span></div>`).join('');
+
+// daily flow chart (stacked: delivery in red, the rest in grey)
+const daily = Array.from({ length: days }, (_, i) => {
+  const ds = rows.filter(r => r.day === i + 1);
+  return { day: i + 1, del: sum(ds.filter(r => r.cat === '배달')), other: sum(ds.filter(r => r.cat !== '배달')) };
+});
+const peak = daily.reduce((a, b) => (b.del + b.other > a.del + a.other ? b : a));
+const delDays = daily.filter(d => d.del > 0).length;
+$('flowTitle').textContent = `날짜별 지출 흐름: ${days}일 중 ${delDays}일에 배달`;
+const box = $('chart');
+const draw = () => {
+  const W = box.clientWidth, H = box.clientHeight;
+  const m = { l: 52, r: 10, t: 26, b: 28 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const top = 100000;
+  const bw = iw / days;
+  const y = v => m.t + ih - v / top * ih;
+  let s = '';
+  [0, 25000, 50000, 75000, 100000].forEach(v => {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e7e5df"/>`;
+    s += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v / 10000}만</text>`;
+  });
+  daily.forEach((d, i) => {
+    const x = m.l + i * bw + bw * 0.15, w = bw * 0.7;
+    const ho = d.other / top * ih, hd = d.del / top * ih;
+    s += `<rect x="${x}" y="${y(d.other + d.del)}" width="${w}" height="${hd}" fill="#d92b1f"><title>${d.day}일 배달 ${won(d.del)}</title></rect>`;
+    s += `<rect x="${x}" y="${y(d.other)}" width="${w}" height="${ho}" fill="#3a3a42"><title>${d.day}일 그 밖의 지출 ${won(d.other)}</title></rect>`;
+    const step = W < 520 ? 7 : 3;
+    if (d.day === 1 || d.day % step === 0) s += `<text x="${x + w / 2}" y="${H - 8}" text-anchor="middle">${d.day}일</text>`;
+  });
+  const px = m.l + (peak.day - 1) * bw + bw / 2, py = y(peak.del + peak.other);
+  const right = px > W * 0.6;
+  s += `<line x1="${px}" y1="${py - 2}" x2="${px + (right ? -18 : 18)}" y2="${m.t - 6}" stroke="#16161a"/>`;
+  s += `<text x="${px + (right ? -22 : 22)}" y="${m.t - 8}" text-anchor="${right ? 'end' : 'start'}" style="fill:#16161a;font-weight:700">최고 ${peak.day}일 ${won(peak.del + peak.other)} (이어폰)</text>`;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="11월 날짜별 지출 막대 그래프">${s}</svg>`;
+};
+const ro = new ResizeObserver(draw); ro.observe(box);
+}
+</script>
+</body>
+</html>
