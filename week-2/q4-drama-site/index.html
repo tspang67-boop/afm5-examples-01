@@ -6,15 +6,17 @@
 <title>전지적 CCTV 시점 | 공식 홈페이지</title>
 <style>
   :root{
-    --bg:#040807; --panel:#0a1411; --line:#1b3a2f; --green:#46f5a8; --green-dim:#2a9c6b;
-    --text:#e7f3ee; --muted:#8fa89d; --red:#ff4545;
+    --bg:#000202; --panel:#050908; --line:#10201a; --green:#3fd896; --green-dim:#1f6e4c;
+    --text:#dbe7e2; --muted:#74897f; --red:#ff2e2e; --red-dim:#5a0f0f;
     --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{background:var(--bg);color:var(--text);font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;line-height:1.7;overflow-x:hidden}
+  body{background:var(--bg);color:var(--text);font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;line-height:1.7;overflow-x:hidden;word-break:keep-all}
   body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;
     background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;
+    background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.78) 100%)}
   a{color:inherit}
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 
@@ -31,24 +33,33 @@
 
   /* hero */
   .hero{position:relative;padding:72px 0 80px;
-    background:radial-gradient(ellipse at 70% 30%,#0d3326 0%,transparent 60%)}
+    background:radial-gradient(ellipse at 72% 28%,#08201a 0%,transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(120,0,0,.22) 0%,transparent 50%);
+    animation:flicker 7s infinite}
+  @keyframes flicker{0%,93%,100%{opacity:1}94%{opacity:.55}95%{opacity:1}97%{opacity:.7}}
   .hero .wrap{display:grid;grid-template-columns:minmax(0,380px) 1fr;gap:56px;align-items:center}
   .poster{position:relative;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 6px #07100d}
   .poster img{display:block;width:100%;height:auto}
   .poster .tag{position:absolute;bottom:-12px;right:16px;background:var(--red);color:#fff;font-family:var(--mono);font-size:12px;padding:2px 10px;font-weight:700}
   .kicker{font-family:var(--mono);color:var(--green);font-size:13px;letter-spacing:3px;margin-bottom:14px}
-  h1{font-size:clamp(40px,6vw,68px);line-height:1.1;font-weight:900;letter-spacing:-1px}
+  h1{font-size:clamp(40px,6vw,68px);line-height:1.1;font-weight:900;letter-spacing:-1px;
+    text-shadow:2px 0 rgba(255,46,46,.55),-2px 0 rgba(63,216,150,.35);animation:glitch 5s infinite}
+  @keyframes glitch{0%,90%,100%{transform:none;clip-path:none}91%{transform:translate(-3px,1px);clip-path:inset(10% 0 55% 0)}92%{transform:translate(3px,-1px);clip-path:inset(60% 0 8% 0)}93%{transform:none;clip-path:none}}
   .logline{margin:22px 0 28px;font-size:clamp(18px,2.2vw,22px);color:#cfe6dc}
   .logline b{color:var(--green);font-weight:700}
+  .logline b.warn{color:var(--red)}
   .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
   .chip{border:1px solid var(--line);padding:4px 12px;border-radius:999px;font-size:13px;color:var(--muted)}
   .countdown{border:1px solid var(--line);background:var(--panel);padding:18px 22px;display:inline-block}
   .countdown small{display:block;font-family:var(--mono);color:var(--muted);font-size:12px;letter-spacing:2px;margin-bottom:6px}
   .digits{display:flex;gap:18px;font-family:var(--mono)}
   .digits div{text-align:center}
-  .digits b{display:block;font-size:34px;color:var(--green);line-height:1;text-shadow:0 0 14px rgba(70,245,168,.45)}
+  .digits b{display:block;font-size:34px;color:var(--red);line-height:1;text-shadow:0 0 14px rgba(255,46,46,.5)}
+  .countdown{border-color:var(--red-dim)}
   .digits span{font-size:11px;color:var(--muted)}
 
+  .ticker{background:#0c0000;border-top:1px solid var(--red-dim);border-bottom:1px solid var(--red-dim);overflow:hidden;white-space:nowrap;font-family:var(--mono);font-size:13px;color:#ff6b6b;padding:9px 0}
+  .ticker span{display:inline-block;animation:tick 40s linear infinite}
+  @keyframes tick{to{transform:translateX(-50%)}}
   section{padding:88px 0;border-top:1px solid var(--line)}
   .sec-label{font-family:var(--mono);color:var(--green);font-size:12px;letter-spacing:3px;margin-bottom:10px}
   h2{font-size:clamp(28px,3.6vw,38px);font-weight:800;margin-bottom:28px;letter-spacing:-.5px}
@@ -127,7 +138,7 @@
     .digits b{font-size:28px}
   }
   @media (prefers-reduced-motion:reduce){
-    .rec{animation:none}
+    .rec,.hero,h1,.ticker span{animation:none}
     .card-in{transition:none}
   }
 </style>
@@ -156,9 +167,9 @@
         <img src="poster.svg" alt="수십 개의 CCTV 모니터 앞, 초록빛으로 빛나는 두 눈을 가진 남자의 실루엣과 '전지적 CCTV 시점' 타이틀이 있는 메인 포스터" width="600" height="900">
       </figure>
       <div>
-        <p class="kicker">ORIGINAL SERIES · 3 CHAPTERS · 9 EPISODES</p>
+        <p class="kicker">● SIGNAL DETECTED · 3 CHAPTERS · 9 EPISODES</p>
         <h1>전지적<br>CCTV 시점</h1>
-        <p class="logline">야간 관제요원 윤재하의 눈에 <b>세상의 모든 CCTV</b>가 보이기 시작했다. 과거도, 지구 반대편도. 단, 그가 본 것은 <b>증거가 아니다.</b></p>
+        <p class="logline">야간 관제요원 윤재하의 눈에 <b>세상의 모든 CCTV</b>가 보이기 시작했다. 과거도, 지구 반대편도. 단, 그가 본 것은 <b class="warn">증거가 아니다.</b></p>
         <div class="meta">
           <span class="chip">판타지</span><span class="chip">범죄</span><span class="chip">사회 정의</span>
           <span class="chip">회당 60분</span><span class="chip">15세 이상</span>
@@ -175,6 +186,8 @@
       </div>
     </div>
   </div>
+
+  <div class="ticker" aria-hidden="true"><span>⚠ 경고: 이 화면은 녹화되고 있습니다 &nbsp;·&nbsp; CAM 090 국회 지하 주차장: 비인가 접근 감지 &nbsp;·&nbsp; CAM 552 ATM: 03:00:00 이상 거래 &nbsp;·&nbsp; CAM 777 VIP룸: 음성 기록 복원 중 &nbsp;·&nbsp; 당신이 보는 것은 증거가 아닙니다 &nbsp;·&nbsp; 진실은 카메라 뒤에 있다 &nbsp;·&nbsp; ⚠ 경고: 이 화면은 녹화되고 있습니다 &nbsp;·&nbsp; CAM 090 국회 지하 주차장: 비인가 접근 감지 &nbsp;·&nbsp; CAM 552 ATM: 03:00:00 이상 거래 &nbsp;·&nbsp; CAM 777 VIP룸: 음성 기록 복원 중 &nbsp;·&nbsp; 당신이 보는 것은 증거가 아닙니다 &nbsp;·&nbsp; 진실은 카메라 뒤에 있다 &nbsp;·&nbsp; </span></div>
 
   <section id="intent">
     <div class="wrap">
