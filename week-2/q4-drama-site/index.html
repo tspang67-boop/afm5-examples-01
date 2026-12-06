@@ -123,20 +123,51 @@
   .ost li:last-child{border:0}
   .ost li em{font-style:normal;color:var(--muted);font-size:13px;text-align:right}
 
-  footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--muted);font-size:13px;text-align:center}
+  footer{border-top:1px solid var(--line);padding:36px 24px 48px;color:var(--muted);font-size:13px;text-align:center}
   footer .rec{display:inline-block;margin-right:6px;vertical-align:middle}
 
+  .hero .wrap{grid-template-areas:"poster head" "poster body";grid-template-rows:auto 1fr;row-gap:0}
+  .poster{grid-area:poster}
+  .hero-head{grid-area:head;align-self:end}
+  .hero-body{grid-area:body}
+  .h-touch{display:none}
+  @media (hover:none){.h-mouse{display:none}.h-touch{display:inline}}
+
   @media (max-width:860px){
-    nav{display:none}
-    .hero{padding:40px 0 56px}
-    .hero .wrap,.intent,.ep,.extras{grid-template-columns:1fr;gap:32px}
-    .poster{max-width:320px;margin:0 auto}
-    .cast,.chapters{grid-template-columns:1fr}
-    .card{height:220px}
-    section{padding:64px 0}
-    .digits{gap:12px}
-    .digits b{font-size:28px}
+    header .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:0;row-gap:4px}
+    nav{order:3;width:100%;overflow-x:auto;gap:8px;padding:6px 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    nav::-webkit-scrollbar{display:none}
+    nav a{flex:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--text)}
+    .clock{font-size:11px}
+    section{scroll-margin-top:100px}
+    .hero{padding:28px 0 40px}
+    .hero .wrap{grid-template-columns:120px minmax(0,1fr);grid-template-areas:"poster head" "body body";grid-template-rows:auto auto;column-gap:18px;row-gap:22px}
+    .hero-head{align-self:center}
+    .poster{box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 0 3px #07100d}
+    .poster .tag{font-size:10px;padding:1px 6px;bottom:-9px;right:8px}
+    .kicker{font-size:10px;letter-spacing:1.5px;margin-bottom:8px}
+    h1{font-size:clamp(30px,9vw,40px)}
+    .logline{margin:0 0 18px;font-size:17px}
+    .meta{margin-bottom:20px}
+    .countdown{display:block;padding:14px 16px}
+    .countdown small{font-size:11px;letter-spacing:1px}
+    .digits{justify-content:space-between;gap:0}
+    .digits b{font-size:32px}
+    .intent,.ep,.extras{grid-template-columns:1fr;gap:28px}
+    .intent .q{font-size:20px}
+    section{padding:56px 0}
+    h2{margin-bottom:22px}
+    .cast{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -24px;padding:0 24px 8px;scrollbar-width:none}
+    .cast::-webkit-scrollbar{display:none}
+    .card{flex:0 0 80%;height:250px;scroll-snap-align:center}
+    .chapters{grid-template-columns:1fr;gap:12px}
+    .ch{padding:20px}
+    .quote p{font-size:17px}
+    .box{padding:20px}
+    .ost li{flex-direction:column;gap:2px}
+    .ost li em{text-align:left}
   }
+  @media (min-width:861px){.hero .wrap{column-gap:56px}}
   @media (prefers-reduced-motion:reduce){
     .rec,.hero,h1,.ticker span{animation:none}
     .card-in{transition:none}
@@ -148,7 +179,7 @@
 <header>
   <div class="wrap">
     <a class="logo" href="#top"><span class="rec"></span>전지적 CCTV 시점</a>
-    <nav>
+    <nav aria-label="섹션">
       <a href="#intent">기획 의도</a>
       <a href="#cast">등장인물</a>
       <a href="#chapters">회차 구성</a>
@@ -166,9 +197,11 @@
         <span class="tag">● LIVE</span>
         <img src="poster.svg" alt="수십 개의 CCTV 모니터 앞, 초록빛으로 빛나는 두 눈을 가진 남자의 실루엣과 '전지적 CCTV 시점' 타이틀이 있는 메인 포스터" width="600" height="900">
       </figure>
-      <div>
+      <div class="hero-head">
         <p class="kicker">● SIGNAL DETECTED · 3 CHAPTERS · 9 EPISODES</p>
         <h1>전지적<br>CCTV 시점</h1>
+      </div>
+      <div class="hero-body">
         <p class="logline">야간 관제요원 윤재하의 눈에 <b>세상의 모든 CCTV</b>가 보이기 시작했다. 과거도, 지구 반대편도. 단, 그가 본 것은 <b class="warn">증거가 아니다.</b></p>
         <div class="meta">
           <span class="chip">판타지</span><span class="chip">범죄</span><span class="chip">사회 정의</span>
@@ -214,7 +247,7 @@
     <div class="wrap">
       <p class="sec-label">// 등장인물</p>
       <h2>카메라에 잡힌 사람들</h2>
-      <p class="hint">카드에 마우스를 올리거나 눌러 보세요. 카메라 뒤의 얼굴이 보입니다.</p>
+      <p class="hint"><span class="h-mouse">카드에 마우스를 올려 보세요.</span><span class="h-touch">카드를 눌러 보고, 옆으로 넘겨 보세요.</span> 카메라 뒤의 얼굴이 보입니다.</p>
       <div class="cast">
         <div class="card" tabindex="0">
           <div class="card-in">
