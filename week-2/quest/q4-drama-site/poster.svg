@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900" font-family="'Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#082219"/>
+      <stop offset="55%" stop-color="#030a08"/>
+      <stop offset="100%" stop-color="#020504"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#020504" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#020504" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="eye" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eafff5"/>
+      <stop offset="30%" stop-color="#46f5a8"/>
+      <stop offset="100%" stop-color="#46f5a8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000" opacity="0.28"/>
+    </pattern>
+    <g id="mon">
+      <rect width="88" height="62" rx="3" fill="#0b1f18" stroke="#1f5a45" stroke-width="1.5"/>
+      <rect x="5" y="5" width="78" height="52" fill="#0e2a20"/>
+      <circle cx="12" cy="11" r="2.4" fill="#ff3b3b"/>
+    </g>
+    <radialGradient id="redwash" cx="50%" cy="100%" r="70%"><stop offset="0%" stop-color="#ff0000" stop-opacity="0.18"/><stop offset="100%" stop-color="#ff0000" stop-opacity="0"/></radialGradient>
+  </defs>
+
+  <rect width="600" height="900" fill="url(#glow)"/>
+
+  <!-- wall of monitors -->
+  <g opacity="0.38">
+    <use href="#mon" x="12" y="40"/><use href="#mon" x="108" y="40"/><use href="#mon" x="204" y="40"/><use href="#mon" x="300" y="40"/><use href="#mon" x="396" y="40"/><use href="#mon" x="492" y="40"/>
+    <use href="#mon" x="12" y="110"/><use href="#mon" x="108" y="110"/><use href="#mon" x="204" y="110"/><use href="#mon" x="300" y="110"/><use href="#mon" x="396" y="110"/><use href="#mon" x="492" y="110"/>
+    <use href="#mon" x="12" y="180"/><use href="#mon" x="108" y="180"/><use href="#mon" x="396" y="180"/><use href="#mon" x="492" y="180"/>
+    <use href="#mon" x="12" y="250"/><use href="#mon" x="492" y="250"/>
+    <use href="#mon" x="12" y="320"/><use href="#mon" x="492" y="320"/>
+  </g>
+  <!-- tiny scenes inside some monitors -->
+  <g fill="#46f5a8" opacity="0.5" font-size="7" font-family="monospace">
+    <text x="22" y="92">CAM 014 · 서울역</text>
+    <text x="118" y="92">CAM 203 · 해운대</text>
+    <text x="406" y="92">CAM 771 · 3년 전</text>
+    <text x="502" y="162">CAM 090 · 국회</text>
+    <text x="22" y="232">CAM 552 · ATM</text>
+    <text x="502" y="302">CAM 318 · 골목</text>
+  </g>
+  <g fill="#46f5a8" opacity="0.35">
+    <rect x="130" y="60" width="10" height="24"/><rect x="146" y="66" width="8" height="18"/>
+    <rect x="420" y="58" width="30" height="4"/><rect x="430" y="66" width="12" height="18"/>
+    <circle cx="530" cy="135" r="8"/><rect x="524" y="143" width="12" height="18"/>
+  </g>
+
+  <!-- silhouette -->
+  <g>
+    <ellipse cx="300" cy="640" rx="210" ry="150" fill="#010302"/>
+    <path d="M300 300c-62 0-104 48-104 112 0 46 20 82 48 102-8 18-30 32-72 46-64 22-106 58-122 130h500c-16-72-58-108-122-130-42-14-64-28-72-46 28-20 48-56 48-102 0-64-42-112-104-112z" fill="#010302"/>
+    <!-- glowing eyes -->
+    <circle cx="268" cy="418" r="26" fill="url(#eye)"/>
+    <circle cx="332" cy="418" r="26" fill="url(#eye)"/>
+    <circle cx="268" cy="418" r="4" fill="#ffffff"/>
+    <circle cx="332" cy="418" r="4" fill="#ffffff"/>
+    <!-- eye beam lines -->
+    <g stroke="#46f5a8" stroke-width="1" opacity="0.35">
+      <line x1="268" y1="418" x2="40" y2="70"/><line x1="268" y1="418" x2="150" y2="70"/>
+      <line x1="332" y1="418" x2="450" y2="70"/><line x1="332" y1="418" x2="560" y2="70"/>
+      <line x1="268" y1="418" x2="56" y2="270"/><line x1="332" y1="418" x2="540" y2="340"/>
+    </g>
+  </g>
+
+  <rect y="560" width="600" height="340" fill="url(#fade)"/>
+  <rect width="600" height="900" fill="url(#redwash)"/>
+  <text x="300" y="650" text-anchor="middle" fill="#ff2e2e" font-family="monospace" font-size="14" letter-spacing="6" opacity="0.9">SIGNAL INTERCEPTED</text>
+
+  <!-- REC overlay -->
+  <g font-family="monospace" fill="#e7fff4">
+    <circle cx="32" cy="22" r="6" fill="#ff3b3b"/>
+    <text x="44" y="27" font-size="15" font-weight="700">REC</text>
+    <text x="568" y="27" font-size="13" text-anchor="end" opacity="0.85">2027.01.08 03:00:00</text>
+  </g>
+  <!-- corner brackets -->
+  <g stroke="#e7fff4" stroke-width="2" fill="none" opacity="0.7">
+    <path d="M14 44v-8h0"/><path d="M14 880v6h20"/><path d="M586 880v6h-20"/>
+  </g>
+
+  <!-- title -->
+  <text x="300" y="720" text-anchor="middle" fill="#3fd896" font-size="20" letter-spacing="10" font-weight="600">세상의 모든 카메라가</text>
+  <text x="300" y="790" text-anchor="middle" fill="#ffffff" font-size="64" font-weight="900" letter-spacing="2">전지적 CCTV 시점</text>
+  <text x="300" y="830" text-anchor="middle" fill="#b9d8cb" font-size="17">나에게만 진실을 보여 준다</text>
+  <text x="300" y="872" text-anchor="middle" fill="#6f8f82" font-size="13" letter-spacing="3">3 CHAPTERS · 9 EPISODES · 범죄 → 사기 → 정치</text>
+
+  <rect width="600" height="900" fill="url(#scan)"/>
+</svg>
