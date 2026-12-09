@@ -28,13 +28,33 @@ description: 요리 이름 하나로 단계별 레시피 패키지(레시피 마
 6. 이미지 아래에는 `<sub>이미지: AI 생성 (나노바나나)</sub>` 출처를 단다.
 
 ## 2. 이미지 프롬프트 만들기 → `이미지_프롬프트.md`
-이미지는 사용자가 나노바나나(Gemini) 등에서 직접 만든다. 바로 붙여넣을 수 있게 프롬프트를 준다.
+이 파일 하나로 무료 자동 생성(Pollinations)과 직접 생성(나노바나나 등)을 모두 할 수 있게 쓴다.
 
 - 대표 1장 + 단계별 N장, 파일 이름을 프롬프트 옆에 적는다 (`<요리>.png`, `<요리>_1단계.png` …).
 - 모든 프롬프트에 같은 스타일 문구를 붙여 통일감을 낸다. 예:
   `따뜻한 자연광, 위에서 45도 각도, 한국 가정집 주방, 사실적인 음식 사진, 글자 없음, 4:3`
 - 단계 이미지는 "그 단계에서 손이 하는 동작"이 보이게 묘사한다 (예: 국자에 된장을 덜어 푸는 모습).
 - 각 이미지의 `alt` 문구(한 문장 묘사)도 함께 정해 둔다. HTML·마크다운에 그대로 쓴다.
+- 파일 형식은 아래처럼 쓴다 (스크립트가 이 형식을 읽는다). `alt:` 줄은 한국어로, 프롬프트는 영어로 적는다 (무료 모델은 영어를 더 잘 알아듣고, 나노바나나에도 그대로 붙여넣을 수 있다).
+
+```markdown
+## 된장국.png
+alt: 뚝배기에 담긴 된장국을 위에서 본 모습
+Korean doenjang-guk soybean paste soup in a black earthenware pot, tofu cubes, zucchini, green onion, warm natural light, 45-degree top view, Korean home kitchen, realistic food photo, no text
+```
+
+### 이미지 만들기 (선택지)
+| 환경 | 방법 |
+|---|---|
+| **이 노트북** (Intel 내장 그래픽, NVIDIA 없음) | 무료 **Pollinations.ai**: 키가 필요 없다. 오른쪽 아래에 워터마크가 붙는다. 아래 스크립트를 실행한다. |
+| **NVIDIA 그래픽카드가 있는 데스크톱** | ComfyUI 같은 프로그램으로 직접 생성한다 (무료, 워터마크 없음). |
+| 직접 만들기 | 나노바나나(Gemini) 등에 프롬프트를 붙여넣는다. |
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .claude\skills\recipe-page\scripts\make-images.ps1 -PromptFile "<폴더>\이미지_프롬프트.md"
+```
+- 이미 있는 이미지는 건너뛴다. 다시 만들려면 `-Force`를, 다른 그림을 원하면 `-Seed 7`처럼 시드를 바꾼다.
+- Pollinations로 만든 경우 출처 표기를 `<sub>이미지: AI 생성 (Pollinations.ai)</sub>`로 바꾼다.
 
 이미지가 준비될 때까지 HTML은 만들어 두되, 이미지가 없다는 사실을 사용자에게 알린다.
 
