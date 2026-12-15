@@ -1,3 +1,9 @@
 # 비밀 값 (API 키 등) - git에 올리지 않기
 .env
 .env.*
+
+# Node 패키지 폴더 (npm install 로 다시 받을 수 있음)
+node_modules/
+
+# 로컬 미리보기 설정
+.claude/launch.json
