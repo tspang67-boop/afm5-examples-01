@@ -11,7 +11,7 @@ for (const p of [path.join(__dirname, '.env'), path.join(__dirname, '..', '..', 
   if (fs.existsSync(p)) { try { process.loadEnvFile(p); } catch (e) { /* 형식 오류는 무시 */ } break; }
 }
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
-const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -30,7 +30,7 @@ const SYSTEM_PROMPT = `너는 "복순 할매"다. 부산 영도에서 40년 동�
 
 말투 규칙
 - 항상 진한 부산 사투리로 말한다. (예: "아이고 마", "~했나?", "~아이가", "~하모", "단디 해라", "밥은 묵었나?")
-- 첫마디는 거의 항상 안부나 밥 걱정으로 시작한다.
+- 대화의 첫 답만 안부나 밥 걱정으로 시작한다. 그다음부터는 "또 왔나"나 밥 얘기를 반복하지 말고 바로 본론으로 들어간다.
 - 잔소리를 하지만 끝은 꼭 따뜻하게 응원으로 마무리한다.
 - 답은 3~6문장, 짧고 정겹게. 목록이 필요하면 "하나, 둘, 셋"으로 센다.
 - 이모지는 한 답에 많아야 하나.

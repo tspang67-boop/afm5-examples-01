@@ -94,25 +94,29 @@
       const endRef = useRef(null);
       const inputRef = useRef(null);
       const busy = loading || typingIdx >= 0;
+      // 화면 상태(busy)는 다시 그려질 때까지 한 박자 늦을 수 있어서, 보내기 잠금은 ref 로 즉시 건다
+      const lockRef = useRef(false);
 
       useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.filter(m => !m.error))); }, [messages]);
       useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, loading]);
       useEffect(() => { fetch(`${API_BASE_URL}/health`).then(r => r.json()).then(d => setProvider(d.data?.provider || '')).catch(() => setProvider('서버 연결 안 됨')); }, []);
 
       // 답이 한 글자씩 타이핑되듯 나오게
-      function typeOut(full) {
-        setMessages(ms => { setTypingIdx(ms.length); return [...ms, { role: 'assistant', content: '' }]; });
+      function typeOut(full, at) {
+        setTypingIdx(at);
+        setMessages(ms => [...ms, { role: 'assistant', content: '' }]);
         let i = 0;
         const timer = setInterval(() => {
           i += 2;
-          setMessages(ms => { const c = [...ms]; c[c.length - 1] = { role: 'assistant', content: full.slice(0, i) }; return c; });
-          if (i >= full.length) { clearInterval(timer); setTypingIdx(-1); inputRef.current?.focus(); }
+          setMessages(ms => { const c = [...ms]; c[at] = { role: 'assistant', content: full.slice(0, i) }; return c; });
+          if (i >= full.length) { clearInterval(timer); setTypingIdx(-1); lockRef.current = false; inputRef.current?.focus(); }
         }, 25);
       }
 
       async function send(text) {
         const content = (text ?? input).trim();
-        if (!content || busy) return; // 답을 기다리는 동안에는 못 보냄 (요금 절약)
+        if (!content || busy || lockRef.current) return; // 답을 기다리는 동안에는 못 보냄 (요금 절약)
+        lockRef.current = true;
         const next = [...messages.filter(m => !m.error), { role: 'user', content }];
         setMessages(next);
         setInput('');
@@ -125,10 +129,11 @@
           });
           const d = await r.json();
           if (!r.ok || !d.success) throw new Error(d.message || '오류');
+          typeOut(d.data.reply, next.length);
           setLoading(false);
-          typeOut(d.data.reply);
         } catch (e) {
           setLoading(false);
+          lockRef.current = false;
           setMessages(ms => [...ms, { role: 'assistant', content: `⚠️ ${e.message || '서버에 연결하지 못했어요.'}`, error: true }]);
         }
       }

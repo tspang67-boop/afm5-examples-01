@@ -33,6 +33,17 @@ node server.js
 | GET | /api/health | - | `{ success, data: { provider } }` |
 | POST | /api/chat | `{ messages: [{ role: 'user' \| 'assistant', content }] }` | `{ success, data: { reply, provider } }` |
 
+## 시험해 보고 고친 것
+복순GPT와 10번 대화했습니다 (잠, 폰, 차, 점심, 월요병, 야식 라면, 비트코인, 할매의 꿈, 엄마 생신 선물, 이름 기억).
+1. **모델 교체:** `gemini-2.5-flash`가 새 사용자에게 막혀(404) → 이 키로 쓸 수 있는 `gemini-3.5-flash-lite`로 바꿈 (답 2초 안팎)
+2. **보내기 잠금 버그:** 답이 끝나기 직전의 아주 짧은 틈에 다음 질문이 들어가 대화 순서가 꼬임 → 화면 상태가 아니라 즉시 걸리는 잠금(ref)으로 수정
+3. **말버릇 반복:** 매 답마다 「또 왔나! 밥은 묵었나?」로 시작 → 첫 답에만 안부를 하고 그다음부터는 바로 본론으로 가도록 성격 설명서 수정
+
+제일 좋았던 대화 3개:
+- `chat-1-sleep.jpg` 잠이 안 와요 → 폰 멀리, 따뜻한 차, 계속되면 병원
+- `chat-2-ramen-bitcoin.jpg` 밤 11시 라면 / 「비트코인은 할매가 평생 국밥만 말아봐서 잘 모르겠다마는…」
+- `chat-3-remembers-name.jpg` 「제 이름 기억나요?」 → 이름과 앞에서 한 고민 4가지를 다 기억
+
 ## 파일
 - `server.js` · `index.html` · `package.json` · `vercel.json`
-- `chat-*.png` 복순GPT와 나눈 대화 스크린샷 · `agent-chat-*.png` 에이전트 대화 스크린샷
+- `chat-*.jpg` 복순GPT와 나눈 대화 스크린샷 · `agent-chat-*.png` 에이전트 대화 스크린샷
