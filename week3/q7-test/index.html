@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나는 어떤 크리스마스 디저트일까? 🎄</title>
+  <meta name="claude:search" content="크리스마스 디저트 유형 심리테스트. 질문 9개에 답하면 딸기 생크림 케이크, 진저브레드맨, 부쉬 드 노엘, 슈톨렌, 마시멜로 핫초코 가운데 내 유형과 찰떡궁합, 상극 유형이 귀여운 캐릭터 그림과 함께 나온다. 결과를 복사해 친구에게 공유할 수 있다. 빨강과 초록의 연말 분위기 MBTI 스타일 테스트.">
+
+  <meta property="og:title" content="나는 어떤 크리스마스 디저트일까? 🎄">
+  <meta property="og:description" content="질문 9개로 알아보는 나의 연말 디저트 유형">
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <style>
+    body { font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; word-break: keep-all; }
+    .snow { position: fixed; inset: 0; pointer-events: none; background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(2px 2px at 120px 80px, #fff, transparent), radial-gradient(1.5px 1.5px at 200px 150px, #fff, transparent), radial-gradient(2px 2px at 300px 60px, #fff, transparent); background-size: 340px 200px; animation: fall 14s linear infinite; opacity: .7 }
+    @keyframes fall { to { background-position: 40px 400px } }
+    @keyframes slideIn { from { transform: translateX(24px); opacity: 0 } to { transform: none; opacity: 1 } }
+    .slide { animation: slideIn .3s ease-out }
+    @keyframes popIn { 0% { transform: scale(.6) rotate(-6deg); opacity: 0 } 70% { transform: scale(1.05) } 100% { transform: none; opacity: 1 } }
+    .popin { animation: popIn .6s cubic-bezier(.2,.9,.3,1.2) }
+    @media (prefers-reduced-motion: reduce) { .snow, .slide, .popin { animation: none } }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-[#7f1d1d] via-[#991b1b] to-[#14532d] min-h-[100dvh] text-stone-800">
+  <div class="snow" aria-hidden="true"></div>
+  <div id="root"></div>
+  <script type="text/babel">
+    // ========================================
+    // React Hooks
+    // ========================================
+    const { useState, useMemo } = React;
+
+    // ========================================
+    // 🍰 결과 유형 5가지
+    // ========================================
+    const TYPES = {
+      cake: {
+        name: '딸기 생크림 케이크', emoji: '🍓', img: 'images/strawberry-cake.jpg', color: 'from-pink-100 to-rose-50', accent: 'text-rose-600',
+        tagline: '파티의 주인공은 아닌데, 없으면 파티가 안 되는 사람',
+        traits: [
+          '단톡방에 "다들 이번 주 언제 돼?"를 제일 먼저 올리는 사람. 날짜 투표도 당신이 만들었죠?',
+          '사진 찍을 때 "하나 더!"를 외치고, 제일 잘 나온 걸 골라 단톡방에 올려 줘요.',
+          '선물 고를 때 상대 취향을 몇 달 전부터 메모해 둬요. 그래서 받는 사람이 꼭 울컥해요.',
+        ],
+        best: 'stollen', worst: 'buche',
+      },
+      ginger: {
+        name: '진저브레드맨 쿠키', emoji: '🍪', img: 'images/gingerbread.jpg', color: 'from-amber-100 to-orange-50', accent: 'text-amber-700',
+        tagline: '1차에서 끝나는 법이 없는 연말 에너자이저',
+        traits: [
+          '"2차 어디 가?"는 늘 당신 입에서 나와요. 그리고 3차 편의점 아이스크림까지 책임져요.',
+          '계획은 없지만 즉흥 여행은 자신 있어요. "지금 바다 보러 갈 사람?"',
+          '처음 본 사람과도 10분이면 말을 놓아요. 대신 이름은 자주 까먹어요.',
+        ],
+        best: 'cocoa', worst: 'stollen',
+      },
+      buche: {
+        name: '부쉬 드 노엘', emoji: '🪵', img: 'images/buche-de-noel.jpg', color: 'from-yellow-100 to-amber-50', accent: 'text-yellow-800',
+        tagline: '겉은 단단, 속은 촉촉한 모임의 총무',
+        traits: [
+          '모임 끝나면 정산표가 3분 안에 올라와요. 100원 단위까지 맞아요.',
+          '연말 계획을 12월 1일에 이미 다 세워 뒀어요. 플랜 B도 있어요.',
+          '무뚝뚝해 보여도, 누가 힘들다고 하면 조용히 따뜻한 음료를 사 와요.',
+        ],
+        best: 'ginger', worst: 'cake',
+      },
+      stollen: {
+        name: '슈톨렌', emoji: '🍞', img: 'images/stollen.jpg', color: 'from-stone-100 to-white', accent: 'text-stone-700',
+        tagline: '한 조각씩 아껴 먹는, 이불 밖은 위험한 낭만파',
+        traits: [
+          '최고의 연말은 전기장판 + 귤 + 연말 시상식 정주행이라고 생각해요.',
+          '약속이 취소되면 겉으로는 아쉬워하지만 속으로는 작게 만세를 불러요.',
+          '대신 한번 친해지면 10년 가요. 생일 편지는 아직도 손으로 써요.',
+        ],
+        best: 'cake', worst: 'ginger',
+      },
+      cocoa: {
+        name: '마시멜로 핫초코', emoji: '☕', img: 'images/hot-chocolate.jpg', color: 'from-orange-100 to-amber-50', accent: 'text-orange-800',
+        tagline: '말없이 옆에 있어 주는 것만으로 따뜻한 사람',
+        traits: [
+          '친구들 고민 상담 1순위. "너한테 말하면 이상하게 마음이 풀려"를 자주 들어요.',
+          '추운 날 만나면 핫팩을 2개 챙겨 와서 하나를 건네요.',
+          '내 고민은 잘 말 안 해요. 그러니 이 결과를 본 친구들, 오늘은 당신이 먼저 물어봐 주세요.',
+        ],
+        best: 'buche', worst: 'cake',
+      },
+    };
+
+    // ========================================
+    // ❓ 질문 9개 (선택지마다 유형별 점수)
+    // ========================================
+    const QUESTIONS = [
+      { q: '12월 첫 주, 단톡방에 송년회 얘기가 나왔다. 나는?', a: [
+        ['바로 날짜 투표를 만든다 🗳️', { cake: 2, buche: 1 }],
+        ['"다 좋아! 언제든 콜!" 🙌', { ginger: 2 }],
+        ['읽고… 조용히 캘린더를 확인한다 📅', { buche: 2 }],
+        ['"다들 바쁘면 다음에 봐도 돼~" 😌', { stollen: 2, cocoa: 1 }],
+      ]},
+      { q: '크리스마스 이브 저녁, 가장 끌리는 계획은?', a: [
+        ['친구들과 홈파티, 케이크는 내가 고른다 🎂', { cake: 2 }],
+        ['사람 많은 번화가로 출동! 🎆', { ginger: 2 }],
+        ['예약해 둔 레스토랑, 동선까지 완벽하게 🍽️', { buche: 2 }],
+        ['이불 속에서 크리스마스 영화 정주행 🛌', { stollen: 2 }],
+      ]},
+      { q: '친구가 "나 요즘 좀 힘들어"라고 연락했다.', a: [
+        ['"지금 어디야? 갈게." 🏃', { cocoa: 2, ginger: 1 }],
+        ['일단 맛있는 거 사 주며 기분 전환 🍜', { cake: 1, ginger: 1 }],
+        ['무엇이 문제인지 같이 정리해 본다 📝', { buche: 2 }],
+        ['밤새 메시지로 이야기를 들어 준다 🌙', { cocoa: 2, stollen: 1 }],
+      ]},
+      { q: '선물 교환 예산 3만 원. 나의 선택은?', a: [
+        ['받는 사람 취향 저격 맞춤 선물 🎁', { cake: 2 }],
+        ['웃긴 거! 뜯는 순간 다 같이 빵 터지게 🤣', { ginger: 2 }],
+        ['실용성 100% 모두가 쓰는 물건 🧦', { buche: 2 }],
+        ['손편지와 작은 선물, 마음이 중요해 💌', { stollen: 1, cocoa: 2 }],
+      ]},
+      { q: '모임이 끝나고 정산할 시간!', a: [
+        ['이미 계산 끝, 계좌까지 올렸다 💳', { buche: 3 }],
+        ['"내가 1차 쏠게!" 일단 지르고 본다 💸', { ginger: 2 }],
+        ['누가 정리해 주면 바로 보낸다 👍', { stollen: 1, cocoa: 1 }],
+        ['다들 잘 들어갔는지 먼저 챙긴다 🏠', { cake: 1, cocoa: 2 }],
+      ]},
+      { q: '갑자기 약속이 취소됐다. 솔직한 기분은?', a: [
+        ['아쉽다… 다른 날 바로 다시 잡자! 📆', { cake: 2 }],
+        ['그럼 다른 친구한테 연락해 볼까? 📱', { ginger: 2 }],
+        ['남는 시간에 할 일 목록을 해치운다 ✅', { buche: 2 }],
+        ['(작게 만세) 오늘은 집이다 🙌', { stollen: 3 }],
+      ]},
+      { q: '내가 가장 좋아하는 겨울 냄새는?', a: [
+        ['갓 구운 케이크 시트 냄새 🍰', { cake: 2 }],
+        ['붕어빵 굽는 길거리 냄새 🐟', { ginger: 2 }],
+        ['장작 타는 캠핑장 냄새 🔥', { buche: 2 }],
+        ['코코아에 마시멜로 녹는 냄새 ☕', { cocoa: 2, stollen: 1 }],
+      ]},
+      { q: '새해 다짐을 세울 때 나는?', a: [
+        ['친구들이랑 같이 세우고 서로 응원해 준다 📣', { cake: 2, cocoa: 1 }],
+        ['다짐보다 일단 해 보고 정한다 🎲', { ginger: 2 }],
+        ['월별 목표까지 표로 정리한다 📊', { buche: 3 }],
+        ['올해도 무사히, 그거면 충분해 🍀', { stollen: 2, cocoa: 1 }],
+      ]},
+      { q: '마지막! 친구들이 말하는 나는?', a: [
+        ['분위기 메이커 ✨', { cake: 2, ginger: 1 }],
+        ['에너자이저 ⚡', { ginger: 3 }],
+        ['믿음직한 해결사 🛠️', { buche: 2 }],
+        ['다정한 힐러 🤍', { cocoa: 2, stollen: 1 }],
+      ]},
+    ];
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+    function Button({ variant = 'primary', className = '', children, ...props }) {
+      const v = {
+        primary: 'bg-red-600 text-white hover:bg-red-700 shadow-lg shadow-red-900/30',
+        secondary: 'bg-white text-red-700 border-2 border-red-200 hover:bg-red-50',
+        option: 'bg-white text-left border-2 border-stone-200 hover:border-red-400 hover:bg-red-50 active:scale-[.98]',
+      }[variant];
+      return <button className={`rounded-2xl font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 ${v} ${className}`} {...props}>{children}</button>;
+    }
+
+    function Card({ className = '', children }) {
+      return <div className={`bg-white/95 rounded-[28px] shadow-2xl p-6 md:p-8 ${className}`}>{children}</div>;
+    }
+
+    // ========================================
+    // 📄 Screens
+    // ========================================
+    function StartScreen({ onStart }) {
+      return (
+        <Card className="text-center">
+          <div className="flex justify-center -space-x-4 mb-5">
+            {Object.values(TYPES).map((t, i) => (
+              <img key={t.name} src={t.img} alt="" className="w-16 h-16 md:w-20 md:h-20 rounded-full border-4 border-white shadow-md object-cover" style={{ transform: `rotate(${(i - 2) * 6}deg)` }} />
+            ))}
+          </div>
+          <p className="text-red-600 font-bold text-sm tracking-widest mb-2">🎄 2026 연말 특집 심리테스트</p>
+          <h1 className="text-3xl md:text-4xl font-black leading-tight mb-3">나는 어떤<br />크리스마스 디저트일까?</h1>
+          <p className="text-stone-500 mb-7">질문 9개 · 1분이면 끝!<br />친구들이랑 결과를 비교해 보세요.</p>
+          <Button className="w-full py-4 text-lg" onClick={onStart}>테스트 시작하기 🍰</Button>
+        </Card>
+      );
+    }
+
+    function QuestionScreen({ index, onAnswer, onBack }) {
+      const item = QUESTIONS[index];
+      const progress = ((index) / QUESTIONS.length) * 100;
+      return (
+        <Card key={index} className="slide">
+          <div className="flex items-center justify-between text-sm text-stone-500 mb-2">
+            <button onClick={onBack} disabled={index === 0} className="disabled:invisible hover:text-red-600" aria-label="이전 질문">← 이전</button>
+            <span className="font-bold text-red-600">{index + 1} / {QUESTIONS.length}</span>
+          </div>
+          <div className="h-2.5 bg-stone-100 rounded-full overflow-hidden mb-6" role="progressbar" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={QUESTIONS.length}>
+            <div className="h-full bg-gradient-to-r from-red-500 to-green-600 transition-all duration-500" style={{ width: `${progress + 100 / QUESTIONS.length}%` }} />
+          </div>
+          <h2 className="text-xl md:text-2xl font-bold mb-6 leading-snug">Q{index + 1}. {item.q}</h2>
+          <div className="grid gap-3">
+            {item.a.map(([label, score], i) => (
+              <Button key={i} variant="option" className="px-5 py-4 text-base" onClick={() => onAnswer(score)}>{label}</Button>
+            ))}
+          </div>
+        </Card>
+      );
+    }
+
+    function ResultScreen({ typeKey, onRetry }) {
+      const t = TYPES[typeKey];
+      const best = TYPES[t.best], worst = TYPES[t.worst];
+      const [copied, setCopied] = useState(false);
+      const shareText = `🎄 나는 어떤 크리스마스 디저트일까?\n나는 「${t.emoji} ${t.name}」!\n"${t.tagline}"\n찰떡궁합: ${best.name} / 상극: ${worst.name}\n너도 해 봐 👉 ${location.href.split('#')[0]}`;
+      const share = async () => {
+        try {
+          if (navigator.share && /Mobi/i.test(navigator.userAgent)) { await navigator.share({ title: '나는 어떤 크리스마스 디저트일까?', text: shareText }); return; }
+          await navigator.clipboard.writeText(shareText);
+        } catch (e) {
+          const ta = document.createElement('textarea'); ta.value = shareText; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        }
+        setCopied(true); setTimeout(() => setCopied(false), 2000);
+      };
+      return (
+        <Card className={`bg-gradient-to-b ${t.color} text-center`}>
+          <p className="text-sm font-bold text-stone-500 mb-3">당신의 크리스마스 디저트는…</p>
+          <img src={t.img} alt={`${t.name} 캐릭터`} className="popin w-48 h-48 md:w-56 md:h-56 mx-auto rounded-[32px] shadow-xl object-cover mb-4" />
+          <h2 className={`text-3xl font-black mb-1 ${t.accent}`}>{t.emoji} {t.name}</h2>
+          <p className="text-stone-600 font-medium mb-6">"{t.tagline}"</p>
+          <ul className="text-left space-y-3 mb-6">
+            {t.traits.map((tr, i) => (
+              <li key={i} className="bg-white/80 rounded-2xl px-4 py-3 flex gap-3"><span className={`font-black ${t.accent}`}>0{i + 1}</span><span>{tr}</span></li>
+            ))}
+          </ul>
+          <div className="grid grid-cols-2 gap-3 mb-6">
+            <div className="bg-white/80 rounded-2xl p-3">
+              <p className="text-xs font-bold text-green-700 mb-2">💚 찰떡궁합</p>
+              <img src={best.img} alt="" className="w-16 h-16 mx-auto rounded-xl object-cover mb-1" />
+              <p className="text-sm font-semibold">{best.name}</p>
+            </div>
+            <div className="bg-white/80 rounded-2xl p-3">
+              <p className="text-xs font-bold text-red-700 mb-2">💥 상극</p>
+              <img src={worst.img} alt="" className="w-16 h-16 mx-auto rounded-xl object-cover mb-1 grayscale" />
+              <p className="text-sm font-semibold">{worst.name}</p>
+            </div>
+          </div>
+          <Button className="w-full py-4 text-lg mb-3" onClick={share}>{copied ? '✅ 복사했어요! 단톡방에 붙여 넣기' : '🔗 결과 공유하기'}</Button>
+          <Button variant="secondary" className="w-full py-3" onClick={onRetry}>다시 해 보기</Button>
+        </Card>
+      );
+    }
+
+    // ========================================
+    // 🚀 App
+    // ========================================
+    function App() {
+      const [step, setStep] = useState(-1); // -1 시작, 0~8 질문, 9 결과
+      const [answers, setAnswers] = useState([]);
+
+      const result = useMemo(() => {
+        if (answers.length < QUESTIONS.length) return null;
+        const total = Object.fromEntries(Object.keys(TYPES).map(k => [k, 0]));
+        answers.forEach(s => Object.entries(s).forEach(([k, v]) => { total[k] += v; }));
+        // 동점이면 마지막 질문(친구들이 말하는 나)에서 더 높은 점수를 받은 유형
+        const last = answers[answers.length - 1];
+        return Object.keys(total).sort((a, b) => total[b] - total[a] || (last[b] || 0) - (last[a] || 0))[0];
+      }, [answers]);
+
+      const answer = score => {
+        const next = [...answers.slice(0, step), score];
+        setAnswers(next);
+        setStep(step + 1);
+        scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      const back = () => setStep(s => Math.max(0, s - 1));
+      const retry = () => { setAnswers([]); setStep(-1); };
+
+      return (
+        <main className="relative max-w-md mx-auto px-4 py-8 md:py-12">
+          {step === -1 && <StartScreen onStart={() => setStep(0)} />}
+          {step >= 0 && step < QUESTIONS.length && <QuestionScreen index={step} onAnswer={answer} onBack={back} />}
+          {step >= QUESTIONS.length && result && <ResultScreen typeKey={result} onRetry={retry} />}
+          <p className="text-center text-white/60 text-xs mt-6">결과 캐릭터 그림: AI 이미지 생성 (Pollinations)</p>
+        </main>
+      );
+    }
+
+    // ========================================
+    // Rendering
+    // ========================================
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
