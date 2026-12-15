@@ -1,0 +1,101 @@
+[
+  {
+    "id": "mxokl1c8",
+    "prompt": "a cat astronaut drinking tea on the moon",
+    "style": "3d",
+    "fullPrompt": "a cat astronaut drinking tea on the moon, 3D animation movie still, Pixar-like render, soft global illumination, cute",
+    "url": "/images/mxokl1c8.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:39:49.259Z"
+  },
+  {
+    "id": "mxoko3tj",
+    "prompt": "a tiny cozy hanok village covered in snow at night, warm lanterns",
+    "style": "watercolor",
+    "fullPrompt": "a tiny cozy hanok village covered in snow at night, warm lanterns, soft watercolor painting, wet paper texture, gentle pastel washes",
+    "url": "/images/mxoko3tj.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:42:12.442Z"
+  },
+  {
+    "id": "mxokpsgy",
+    "prompt": "a whale flying over Seoul skyline at sunset",
+    "style": "cinematic",
+    "fullPrompt": "a whale flying over Seoul skyline at sunset, cinematic film still, dramatic lighting, 35mm, shallow depth of field",
+    "url": "/images/mxokpsgy.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:43:31.051Z"
+  },
+  {
+    "id": "mxokrh0e",
+    "prompt": "a grandma cooking dumpling soup in a busy Busan market",
+    "style": "pixel",
+    "fullPrompt": "a grandma cooking dumpling soup in a busy Busan market, 16-bit pixel art, crisp pixels, retro video game style, limited palette",
+    "url": "/images/mxokrh0e.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:44:49.506Z"
+  },
+  {
+    "id": "mxokt5ln",
+    "prompt": "a corgi detective with a magnifying glass in a rainy alley",
+    "style": "sketch",
+    "fullPrompt": "a corgi detective with a magnifying glass in a rainy alley, black and white pencil sketch, detailed cross-hatching, on paper",
+    "url": "/images/mxokt5ln.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:46:08.029Z"
+  },
+  {
+    "id": "mxokutkj",
+    "prompt": "a stack of pancakes shaped like a mountain with syrup waterfalls",
+    "style": "3d",
+    "fullPrompt": "a stack of pancakes shaped like a mountain with syrup waterfalls, 3D animation movie still, Pixar-like render, soft global illumination, cute",
+    "url": "/images/mxokutkj.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:47:25.749Z"
+  },
+  {
+    "id": "mxokwhy7",
+    "prompt": "a lighthouse on a cliff during a thunderstorm",
+    "style": "watercolor",
+    "fullPrompt": "a lighthouse on a cliff during a thunderstorm, soft watercolor painting, wet paper texture, gentle pastel washes",
+    "url": "/images/mxokwhy7.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:48:44.000Z"
+  },
+  {
+    "id": "mxoky5t2",
+    "prompt": "a robot gardener watering cherry blossoms in spring",
+    "style": "pixel",
+    "fullPrompt": "a robot gardener watering cherry blossoms in spring, 16-bit pixel art, crisp pixels, retro video game style, limited palette",
+    "url": "/images/mxoky5t2.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:50:01.581Z"
+  },
+  {
+    "id": "mxokzte4",
+    "prompt": "an old bookshop where the books are flying like birds",
+    "style": "cinematic",
+    "fullPrompt": "an old bookshop where the books are flying like birds, cinematic film still, dramatic lighting, 35mm, shallow depth of field",
+    "url": "/images/mxokzte4.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:51:18.797Z"
+  },
+  {
+    "id": "mxol1gyg",
+    "prompt": "a jazz band of frogs playing on a lily pad at night",
+    "style": "3d",
+    "fullPrompt": "a jazz band of frogs playing on a lily pad at night, 3D animation movie still, Pixar-like render, soft global illumination, cute",
+    "url": "/images/mxol1gyg.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:52:35.997Z"
+  },
+  {
+    "id": "mxol35ov",
+    "prompt": "portrait of a tiger wearing a traditional Korean gat hat",
+    "style": "sketch",
+    "fullPrompt": "portrait of a tiger wearing a traditional Korean gat hat, black and white pencil sketch, detailed cross-hatching, on paper",
+    "url": "/images/mxol35ov.jpg",
+    "provider": "pollinations",
+    "createdAt": "2026-12-15T10:53:54.705Z"
+  }
+]

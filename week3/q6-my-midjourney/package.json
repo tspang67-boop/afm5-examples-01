@@ -1,0 +1,16 @@
+{
+  "name": "kkumteul-midjourney",
+  "version": "1.0.0",
+  "description": "프롬프트 한 줄로 그림을 만드는 나만의 미드저니 (화면 → 내 서버 → AI 이미지 API)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

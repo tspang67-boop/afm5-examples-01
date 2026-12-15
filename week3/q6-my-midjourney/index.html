@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>꿈틀 | 한 줄로 그리는 AI 그림 공방</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <style>
+    body { font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; word-break: keep-all; }
+    @keyframes shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+    .shimmer { background: linear-gradient(110deg, #1e1b4b 30%, #4c1d95 50%, #1e1b4b 70%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite }
+    @keyframes spin { to { transform: rotate(360deg) } }
+    .spin { animation: spin 1.2s linear infinite }
+  </style>
+</head>
+<body class="bg-[#0c0a1d] text-slate-100">
+  <div id="root"></div>
+  <script type="text/babel">
+    // ========================================
+    // React Hooks
+    // ========================================
+    const { useState, useEffect, useCallback } = React;
+
+    // ========================================
+    // ⚙️ 설정 — 키 없음! 그림은 내 서버(/api/imagine)가 대신 받아 온다
+    // ========================================
+    const API_BASE_URL = '/api';
+    const STYLES = [
+      { id: 'none', label: '그대로', emoji: '✏️' },
+      { id: 'watercolor', label: '수채화', emoji: '🎨' },
+      { id: 'pixel', label: '픽셀 아트', emoji: '👾' },
+      { id: '3d', label: '3D 애니메이션', emoji: '🧸' },
+      { id: 'sketch', label: '흑백 스케치', emoji: '✒️' },
+      { id: 'cinematic', label: '영화 장면', emoji: '🎬' },
+    ];
+    const IDEAS = [
+      'a cat astronaut drinking tea on the moon',
+      'a tiny cozy hanok village covered in snow at night',
+      'a whale flying over Seoul skyline at sunset',
+    ];
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+    function Button({ variant = 'primary', className = '', children, ...props }) {
+      const v = {
+        primary: 'bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white hover:brightness-110 shadow-lg shadow-fuchsia-900/40',
+        chip: 'border border-white/15 text-slate-300 hover:border-violet-400 hover:text-white',
+        chipOn: 'border border-violet-400 bg-violet-500/25 text-white',
+        ghost: 'text-slate-400 hover:text-white',
+      }[variant];
+      return <button className={`rounded-xl font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 ${v} ${className}`} {...props}>{children}</button>;
+    }
+
+    function Modal({ isOpen, onClose, children }) {
+      useEffect(() => {
+        if (!isOpen) return;
+        const onKey = e => e.key === 'Escape' && onClose();
+        addEventListener('keydown', onKey);
+        return () => removeEventListener('keydown', onKey);
+      }, [isOpen, onClose]);
+      if (!isOpen) return null;
+      return (
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm grid place-items-center p-4" onClick={onClose} role="dialog" aria-modal="true">
+          <div className="max-w-3xl w-full" onClick={e => e.stopPropagation()}>{children}</div>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🧩 Components
+    // ========================================
+    function Loader({ prompt }) {
+      return (
+        <div className="aspect-square rounded-2xl shimmer grid place-items-center text-center p-4" aria-live="polite">
+          <div>
+            <div className="w-10 h-10 mx-auto rounded-full border-4 border-white/20 border-t-fuchsia-400 spin mb-3" />
+            <p className="text-sm font-semibold">그리는 중…</p>
+            <p className="text-xs text-slate-300 mt-1 line-clamp-2">{prompt}</p>
+          </div>
+        </div>
+      );
+    }
+
+    function Tile({ item, onOpen }) {
+      const style = STYLES.find(s => s.id === item.style);
+      return (
+        <button onClick={() => onOpen(item)} className="group relative aspect-square rounded-2xl overflow-hidden bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+          <img src={item.url} alt={item.prompt} loading="lazy" className="w-full h-full object-cover transition group-hover:scale-105" />
+          <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/85 to-transparent text-left opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition">
+            <p className="text-xs line-clamp-2">{item.prompt}</p>
+            {style && style.id !== 'none' && <span className="text-[10px] text-fuchsia-300">{style.emoji} {style.label}</span>}
+          </div>
+        </button>
+      );
+    }
+
+    // ========================================
+    // 📄 Page
+    // ========================================
+    function StudioPage() {
+      const [prompt, setPrompt] = useState('');
+      const [style, setStyle] = useState('none');
+      const [items, setItems] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [making, setMaking] = useState('');
+      const [error, setError] = useState('');
+      const [open, setOpen] = useState(null);
+      const [provider, setProvider] = useState('');
+
+      useEffect(() => {
+        fetch(`${API_BASE_URL}/gallery`).then(r => r.json()).then(d => setItems(d.data || [])).catch(() => setError('서버에 연결하지 못했어요')).finally(() => setLoading(false));
+        fetch(`${API_BASE_URL}/health`).then(r => r.json()).then(d => setProvider(d.data?.provider || '')).catch(() => {});
+      }, []);
+
+      async function imagine(e) {
+        e?.preventDefault();
+        const p = prompt.trim();
+        if (!p || making) return; // 그리는 동안에는 못 누름
+        setMaking(p); setError('');
+        try {
+          const r = await fetch(`${API_BASE_URL}/imagine`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: p, style }) });
+          const d = await r.json();
+          if (!r.ok || !d.success) throw new Error(d.message);
+          setItems(list => [d.data, ...list]);
+        } catch (err) {
+          setError(err.message || '그림을 만들지 못했어요');
+        } finally {
+          setMaking('');
+        }
+      }
+
+      const close = useCallback(() => setOpen(null), []);
+      const openStyle = open && STYLES.find(s => s.id === open.style);
+
+      return (
+        <div className="max-w-6xl mx-auto px-4 pb-16">
+          <header className="pt-10 pb-6 text-center">
+            <h1 className="text-4xl md:text-5xl font-black tracking-tight bg-gradient-to-r from-violet-300 via-fuchsia-300 to-amber-200 bg-clip-text text-transparent">꿈틀</h1>
+            <p className="text-slate-400 mt-2">머릿속 장면을 한 줄로 적으면, 그림이 꿈틀하고 나와요</p>
+          </header>
+
+          <form onSubmit={imagine} className="bg-white/5 border border-white/10 rounded-3xl p-4 md:p-5 mb-8 sticky top-3 z-10 backdrop-blur">
+            <div className="flex flex-col md:flex-row gap-3">
+              <input value={prompt} onChange={e => setPrompt(e.target.value)} maxLength={500} disabled={!!making}
+                placeholder="예: 눈 내리는 밤, 한옥 마을의 작은 찻집 (영어로 쓰면 더 잘 나와요)" aria-label="프롬프트"
+                className="flex-1 bg-black/30 border border-white/10 rounded-xl px-4 py-3 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-violet-400 disabled:opacity-60" />
+              <Button type="submit" disabled={!prompt.trim() || !!making} className="px-6 py-3 text-lg">
+                {making ? '그리는 중…' : '✨ Imagine'}
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-3" role="group" aria-label="스타일">
+              {STYLES.map(s => (
+                <Button key={s.id} type="button" variant={style === s.id ? 'chipOn' : 'chip'} className="px-3 py-1.5 text-sm" aria-pressed={style === s.id} onClick={() => setStyle(s.id)}>
+                  {s.emoji} {s.label}
+                </Button>
+              ))}
+            </div>
+            {!prompt && !making && (
+              <p className="text-xs text-slate-500 mt-3">아이디어: {IDEAS.map((t, i) => <button key={i} type="button" className="underline decoration-dotted hover:text-slate-300 mr-3" onClick={() => setPrompt(t)}>{t}</button>)}</p>
+            )}
+            {error && <p className="text-sm text-rose-300 mt-3" role="alert">⚠️ {error}</p>}
+          </form>
+
+          <div className="flex items-baseline justify-between mb-3">
+            <h2 className="font-bold text-lg">갤러리 <span className="text-violet-300">{items.length}</span>장</h2>
+            <span className="text-xs text-slate-500">AI: {provider || '확인 중…'}</span>
+          </div>
+
+          {loading ? <p className="text-slate-500 text-center py-16">불러오는 중…</p> : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {making && <Loader prompt={making} />}
+              {items.map(it => <Tile key={it.id} item={it} onOpen={setOpen} />)}
+              {!making && items.length === 0 && <p className="col-span-full text-center text-slate-500 py-16">아직 그림이 없어요. 첫 그림을 Imagine 해 보세요!</p>}
+            </div>
+          )}
+
+          <Modal isOpen={!!open} onClose={close}>
+            {open && (
+              <figure className="bg-[#15122b] rounded-3xl overflow-hidden border border-white/10">
+                <img src={open.url} alt={open.prompt} className="w-full max-h-[70vh] object-contain bg-black" />
+                <figcaption className="p-5">
+                  <p className="text-xs text-violet-300 mb-1">{openStyle?.emoji} {openStyle?.label} · {new Date(open.createdAt).toLocaleString('ko-KR')}</p>
+                  <p className="text-lg">{open.prompt}</p>
+                  <div className="flex gap-2 mt-4">
+                    <Button variant="chip" className="px-3 py-1.5 text-sm" onClick={() => { navigator.clipboard?.writeText(open.prompt); }}>📋 프롬프트 복사</Button>
+                    <Button variant="chip" className="px-3 py-1.5 text-sm" onClick={() => { setPrompt(open.prompt); setStyle(open.style); close(); }}>🔁 이 프롬프트로 다시</Button>
+                    <Button variant="ghost" className="ml-auto px-3 py-1.5 text-sm" onClick={close}>닫기 ✕</Button>
+                  </div>
+                </figcaption>
+              </figure>
+            )}
+          </Modal>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🚀 App
+    // ========================================
+    function App() { return <StudioPage />; }
+
+    // ========================================
+    // Rendering
+    // ========================================
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
