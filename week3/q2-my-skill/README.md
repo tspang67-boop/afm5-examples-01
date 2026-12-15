@@ -50,3 +50,9 @@ clinic-notice/
 ## 에이전트 대화 스크린샷
 - `agent-chat-1~3.png` 이 스킬을 Claude 에이전트와 함께 만든 대화 화면
 - `skill-test-1.png` 새 대화에서 스킬 이름 없이 "설 연휴 휴진 안내 문자 써줘"라고만 했더니 스킬이 저절로 켜져 문자(90바이트)·카톡·게시판 3종을 만든 화면
+
+## 다른 수강생 스킬 써 보기
+- 써 본 스킬: 「퀘스트 도우미 4종」 (role-check · quest-readme · quest-screenshots · quest-progress) — https://github.com/dslee4947-code/harbor.school_doo/tree/main/week-3/q2-my-skill
+- 설치 전에 파일을 모두 읽어 보고 `.claude/skills/`에 설치했습니다.
+- `friend-skill-1.png` 새 대화에서 "3주차 과제 어디까지 했어?"라고만 물었더니 quest-progress 스킬이 켜져서 퀘스트 6개의 상태와 남은 일을 표로 보여 준 화면
+- 후기: 한마디로 남은 일이 급한 순서로 정리돼서 편했습니다. 제 컴퓨터에 Python이 없어 점검 스크립트는 못 돌렸지만, 스킬 설명서대로 폴더를 직접 훑어서 결과를 냈습니다. 폴더 이름이 `week3`(하이픈 없음)여도 찾도록 해 주면 더 좋겠습니다.
