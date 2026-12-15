@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전지적 CCTV 시점 | 인터랙티브 포스터</title>
+<style>
+  :root{--bg:#000202;--green:#3fd896;--red:#ff2e2e;--text:#f0f8f4;--muted:#96afa5;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);overflow:hidden}
+  body{display:grid;place-items:center;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--text);cursor:crosshair;touch-action:none}
+  .poster{position:relative;width:min(100vw,66.667vh);aspect-ratio:2/3;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#0a2a20 0%,#020807 60%,#000 100%);container-type:inline-size}
+  .layer{position:absolute;inset:-6%;will-change:transform;transition:transform .25s ease-out}
+
+  /* 모니터 벽 */
+  .wall{display:grid;grid-template-columns:repeat(6,1fr);gap:1.2cqw;padding:12cqw 8cqw 0;align-content:start;filter:blur(.15cqw)}
+  .mon{aspect-ratio:4/3;border:.4cqw solid #0f1f19;background:#04100c;position:relative;overflow:hidden;opacity:.85}
+  .mon::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(63,216,150,.10) 0 1px,transparent 1px 3px);animation:roll 3s linear infinite}
+  .mon::after{content:attr(data-cam);position:absolute;left:.8cqw;top:.5cqw;font:700 1.5cqw var(--mono);color:var(--green);opacity:.8}
+  .mon.hot{background:#1a0505}
+  .mon.hot::after{color:var(--red)}
+  .mon i{position:absolute;inset:25% 30%;border-radius:50% 50% 10% 10%;background:rgba(63,216,150,.16)}
+  @keyframes roll{to{transform:translateY(3px)}}
+
+  /* 숨겨진 진실 (손전등으로만 보임) */
+  .secret{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:900;font-size:7cqw;line-height:1.35;color:var(--red);letter-spacing:-.2cqw;
+    -webkit-mask-image:radial-gradient(circle 18cqw at var(--mx,50%) var(--my,40%),#000 0%,transparent 100%);mask-image:radial-gradient(circle 18cqw at var(--mx,50%) var(--my,40%),#000 0%,transparent 100%);
+    text-shadow:0 0 3cqw rgba(255,46,46,.6),0 0 1cqw #000;pointer-events:none;place-items:start center;padding-top:28%}
+  .secret small{display:block;font:700 2.4cqw var(--mono);color:var(--muted);letter-spacing:.4cqw;margin-top:2cqw}
+
+  /* 주인공 실루엣 */
+  .hero svg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:78%}
+  .eye{fill:var(--green);filter:drop-shadow(0 0 1.2cqw var(--green))}
+
+  /* 손전등 (CCTV 시선) */
+  .beam{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 20cqw at var(--mx,50%) var(--my,40%),rgba(63,216,150,.12),transparent 70%),radial-gradient(circle 60cqw at var(--mx,50%) var(--my,40%),transparent 30%,rgba(0,0,0,.55) 100%)}
+  .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+  .reticle{position:absolute;left:var(--mx,50%);top:var(--my,40%);width:16cqw;height:16cqw;transform:translate(-50%,-50%);pointer-events:none;border:.3cqw solid rgba(63,216,150,.7);
+    clip-path:polygon(0 0,25% 0,25% .6cqw,.6cqw .6cqw,.6cqw 25%,0 25%,0 75%,.6cqw 75%,.6cqw calc(100% - .6cqw),25% calc(100% - .6cqw),25% 100%,0 100%,0 0,100% 0,100% 25%,calc(100% - .6cqw) 25%,calc(100% - .6cqw) .6cqw,75% .6cqw,75% 0,100% 0,100% 100%,75% 100%,75% calc(100% - .6cqw),calc(100% - .6cqw) calc(100% - .6cqw),calc(100% - .6cqw) 75%,100% 75%,100% 100%)}
+
+  /* 글자 */
+  .hud{position:absolute;left:5cqw;right:5cqw;top:4.5cqw;display:flex;justify-content:space-between;font:700 2.3cqw var(--mono);color:var(--green);pointer-events:none}
+  .hud b{color:var(--red)}
+  .hud b::before{content:"● ";animation:blink 1.2s steps(1) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  .title{position:absolute;left:0;right:0;bottom:7cqw;text-align:center;pointer-events:none}
+  .title p{font-size:4.2cqw;font-weight:700;line-height:1.45;margin-bottom:2.5cqw;text-shadow:0 .4cqw 2cqw #000}
+  .title h1{font-size:11.5cqw;font-weight:900;letter-spacing:-.4cqw;line-height:1;text-shadow:.6cqw 0 rgba(255,46,46,.6),-.6cqw 0 rgba(63,216,150,.45),0 1cqw 4cqw #000}
+  .title small{display:block;margin-top:2.6cqw;font-size:2.6cqw;color:var(--green)}
+  .hint{position:absolute;left:0;right:0;top:11cqw;text-align:center;font:700 2.2cqw var(--mono);color:var(--muted);letter-spacing:.3cqw;pointer-events:none;transition:opacity .6s}
+  .moved .hint{opacity:0}
+  @media (prefers-reduced-motion:reduce){.layer{transition:none}.mon::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="poster" id="poster">
+  <div class="layer wall" id="wall" data-depth="-14"></div>
+  <div class="layer hero" data-depth="10">
+    <svg viewBox="0 0 400 420" aria-hidden="true">
+      <defs><linearGradient id="rim" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0c2a20"/><stop offset=".35" stop-color="#020605"/></linearGradient></defs>
+      <path d="M200 30c-52 0-86 40-86 96 0 34 12 62 30 80-64 18-118 62-138 214h388c-20-152-74-196-138-214 18-18 30-46 30-80 0-56-34-96-86-96z" fill="url(#rim)" stroke="#164a37" stroke-width="2"/>
+      <g id="eyes"><ellipse class="eye" cx="168" cy="128" rx="13" ry="5"/><ellipse class="eye" cx="232" cy="128" rx="13" ry="5"/></g>
+    </svg>
+  </div>
+  <div class="layer secret" data-depth="-6">카메라 앞과 뒤,<br>완전히 다른 얼굴<small>당신이 본 것은 증거가 아니다</small></div>
+  <div class="beam"></div>
+  <div class="reticle"></div>
+  <div class="scan"></div>
+  <div class="hud"><b>REC CAM 001</b><span id="tc">03:00:00:00</span></div>
+  <p class="hint">마우스(손가락)로 카메라를 움직여 보세요</p>
+  <div class="title">
+    <p>모든 걸 볼 수 있다면,<br>무엇을 보지 말아야 할까</p>
+    <h1>전지적 CCTV 시점</h1>
+    <small>2027.01.08 FRI 10PM · 첫 방송</small>
+  </div>
+</div>
+<script>
+  // 모니터 벽 만들기
+  const wall = document.getElementById('wall');
+  const cams = ['001','014','090','112','207','221','303','404','451','552','613','700','777','808','901','913','942','999'];
+  for (let i = 0; i < 36; i++) {
+    const m = document.createElement('div');
+    m.className = 'mon' + ([7, 16, 27].includes(i) ? ' hot' : '');
+    m.dataset.cam = 'CAM ' + cams[i % cams.length];
+    if (i % 3 === 1) m.appendChild(document.createElement('i'));
+    wall.appendChild(m);
+  }
+
+  const poster = document.getElementById('poster');
+  const layers = [...document.querySelectorAll('.layer')];
+  const eyes = document.getElementById('eyes');
+
+  function look(clientX, clientY) {
+    const r = poster.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    const y = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
+    poster.style.setProperty('--mx', (x * 100) + '%');
+    poster.style.setProperty('--my', (y * 100) + '%');
+    const dx = x - .5, dy = y - .5;
+    layers.forEach(l => {
+      const d = +l.dataset.depth;
+      l.style.transform = `translate(${dx * d}px, ${dy * d}px)`;
+    });
+    // 주인공 눈동자가 카메라(커서)를 따라감
+    eyes.setAttribute('transform', `translate(${dx * 14} ${dy * 8})`);
+    poster.classList.add('moved');
+  }
+  addEventListener('pointermove', e => look(e.clientX, e.clientY));
+  addEventListener('pointerdown', e => look(e.clientX, e.clientY));
+
+  // 아무것도 안 하면 카메라가 스스로 순찰
+  let idle = 0, t = 0;
+  addEventListener('pointermove', () => idle = 0);
+  setInterval(() => {
+    idle++;
+    if (idle > 40) {
+      t += .03;
+      const r = poster.getBoundingClientRect();
+      look(r.left + r.width * (.5 + Math.sin(t) * .3), r.top + r.height * (.38 + Math.sin(t * 1.7) * .12));
+      poster.classList.remove('moved');
+    }
+  }, 50);
+
+  // 타임코드
+  const tc = document.getElementById('tc');
+  const start = performance.now();
+  const pad = n => String(n).padStart(2, '0');
+  setInterval(() => {
+    const s = (performance.now() - start) / 1000;
+    tc.textContent = `03:${pad(Math.floor(s / 60) % 60)}:${pad(Math.floor(s) % 60)}:${pad(Math.floor(s * 30) % 30)}`;
+  }, 33);
+</script>
+</body>
+</html>

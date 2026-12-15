@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전지적 CCTV 시점 | 3D 포스터</title>
+<style>
+  :root{--green:#3fd896;--red:#ff2e2e;--muted:#96afa5;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000202;overflow:hidden}
+  body{display:grid;place-items:center;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#f0f8f4;touch-action:none}
+  .poster{position:relative;width:min(100vw,66.667vh);aspect-ratio:2/3;overflow:hidden;background:#000202;container-type:inline-size;cursor:grab}
+  .poster:active{cursor:grabbing}
+  canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+  .overlay{position:absolute;inset:0;pointer-events:none}
+  .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.8) 100%)}
+  .hud{position:absolute;left:5cqw;right:5cqw;top:4.5cqw;display:flex;justify-content:space-between;font:700 2.3cqw var(--mono);color:var(--green)}
+  .hud b{color:var(--red)}
+  .title{position:absolute;left:0;right:0;bottom:7cqw;text-align:center}
+  .title p{font-size:4.2cqw;font-weight:700;line-height:1.45;margin-bottom:2.5cqw;text-shadow:0 .4cqw 2cqw #000}
+  .title h1{font-size:11.5cqw;font-weight:900;letter-spacing:-.4cqw;line-height:1;text-shadow:.6cqw 0 rgba(255,46,46,.6),-.6cqw 0 rgba(63,216,150,.45),0 1cqw 4cqw #000}
+  .title small{display:block;margin-top:2.6cqw;font-size:2.6cqw;color:var(--green)}
+  .hint{position:absolute;left:0;right:0;top:11cqw;text-align:center;font:700 2.2cqw var(--mono);color:var(--muted);letter-spacing:.3cqw}
+  .fallback{position:absolute;inset:0;display:none;place-items:center;color:var(--muted);font:700 3cqw var(--mono)}
+</style>
+</head>
+<body>
+<div class="poster" id="poster">
+  <div class="fallback" id="fallback">3D 를 불러오지 못했어요 (인터넷 연결 확인)</div>
+  <div class="overlay">
+    <div class="scan"></div>
+    <div class="hud"><b>● REC 3D VIEW</b><span>CAM 001 → 999</span></div>
+    <p class="hint">드래그해서 관제실을 둘러보세요</p>
+    <div class="title">
+      <p>모든 걸 볼 수 있다면,<br>무엇을 보지 말아야 할까</p>
+      <h1>전지적 CCTV 시점</h1>
+      <small>2027.01.08 FRI 10PM · 첫 방송</small>
+    </div>
+  </div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const poster = document.getElementById('poster');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+poster.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x000202, 0.09);
+const camera = new THREE.PerspectiveCamera(48, 2 / 3, 0.1, 100);
+camera.position.set(0, 0.4, 6.4);
+
+// 모니터 하나마다 캔버스 화면 (노이즈 + CAM 번호 + 움직이는 사람 점)
+const screens = [];
+function makeScreen(i) {
+  const c = document.createElement('canvas');
+  c.width = 160; c.height = 120;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const hot = [4, 11, 19, 26].includes(i);
+  screens.push({ c, ctx: c.getContext('2d'), tex, hot, cam: String((i * 37) % 999 + 1).padStart(3, '0'), dot: Math.random() * 160, speed: 0.4 + Math.random() });
+  return tex;
+}
+function drawScreen(s, t) {
+  const { ctx } = s;
+  ctx.fillStyle = s.hot ? '#1c0505' : '#03140e';
+  ctx.fillRect(0, 0, 160, 120);
+  // 바닥 원근선
+  ctx.strokeStyle = s.hot ? 'rgba(255,46,46,.25)' : 'rgba(63,216,150,.22)';
+  for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(80, 50); ctx.lineTo(k * 32, 120); ctx.stroke(); }
+  // 움직이는 사람
+  s.dot = (s.dot + s.speed) % 180;
+  ctx.fillStyle = s.hot ? '#ff6b6b' : '#7cf0bd';
+  ctx.fillRect(s.dot - 10, 70, 6, 16); ctx.beginPath(); ctx.arc(s.dot - 7, 66, 4, 0, 7); ctx.fill();
+  // 주사선
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  for (let y = (t * 20) % 3; y < 120; y += 3) ctx.fillRect(0, y, 160, 1);
+  ctx.fillStyle = s.hot ? '#ff2e2e' : '#3fd896';
+  ctx.font = 'bold 13px Consolas, monospace';
+  ctx.fillText('CAM ' + s.cam, 8, 18);
+  if (s.hot && Math.floor(t * 2) % 2) ctx.fillText('● REC', 104, 18);
+  s.tex.needsUpdate = true;
+}
+
+// 휘어진 모니터 벽 (반원 기둥 모양)
+const wall = new THREE.Group();
+scene.add(wall);
+const frameMat = new THREE.MeshStandardMaterial({ color: 0x0b1512, roughness: 0.6, metalness: 0.5 });
+const ROWS = 5, COLS = 9, R = 5.2;
+let idx = 0;
+for (let r = 0; r < ROWS; r++) {
+  for (let c = 0; c < COLS; c++) {
+    const a = (c - (COLS - 1) / 2) * 0.24;
+    const g = new THREE.Group();
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.86, 0.12), frameMat);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.75), new THREE.MeshBasicMaterial({ map: makeScreen(idx++) }));
+    scr.position.z = 0.065;
+    g.add(frame, scr);
+    g.position.set(Math.sin(a) * R, (r - (ROWS - 1) / 2) * 0.92 + 1.1, -Math.cos(a) * R + 2.2);
+    g.lookAt(0, g.position.y, 3.5);
+    wall.add(g);
+  }
+}
+
+// 주인공 실루엣 (모니터 앞에 선 사람) + 초록 눈
+const man = new THREE.Group();
+const black = new THREE.MeshStandardMaterial({ color: 0x010303, roughness: 1 });
+const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.95, 2.2, 24), black);
+body.position.y = -1.6;
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), black);
+head.position.y = -0.12;
+const eyeMat = new THREE.MeshBasicMaterial({ color: 0x3fd896 });
+const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), eyeMat); e1.position.set(-0.14, -0.08, 0.38);
+const e2 = e1.clone(); e2.position.x = 0.14;
+man.add(body, head, e1, e2);
+man.position.set(0, 0, 2.6);
+scene.add(man);
+
+// 조명
+scene.add(new THREE.AmbientLight(0x1a3a2e, 0.6));
+const glow = new THREE.PointLight(0x3fd896, 18, 12); glow.position.set(0, 1, 0.5); scene.add(glow);
+const redL = new THREE.PointLight(0xff2e2e, 6, 8); redL.position.set(2.5, 2.5, 1); scene.add(redL);
+const rim = new THREE.PointLight(0x3fd896, 2.5, 6); rim.position.set(0, 0.5, 4.5); scene.add(rim);
+
+// 떠다니는 먼지
+const dustGeo = new THREE.BufferGeometry();
+const pts = new Float32Array(600 * 3);
+for (let i = 0; i < pts.length; i++) pts[i] = (Math.random() - 0.5) * 10;
+dustGeo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x3fd896, size: 0.02, transparent: true, opacity: 0.5 }));
+scene.add(dust);
+
+// 드래그로 둘러보기 (+가만히 있으면 천천히 흔들림)
+let yaw = 0, pitch = 0, targetYaw = 0, targetPitch = 0, dragging = false, lx = 0, ly = 0, lastMove = 0;
+poster.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; poster.setPointerCapture(e.pointerId); });
+poster.addEventListener('pointerup', () => dragging = false);
+poster.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  targetYaw = Math.max(-0.7, Math.min(0.7, targetYaw - (e.clientX - lx) * 0.005));
+  targetPitch = Math.max(-0.25, Math.min(0.3, targetPitch + (e.clientY - ly) * 0.003));
+  lx = e.clientX; ly = e.clientY; lastMove = performance.now();
+});
+
+function resize() {
+  const w = poster.clientWidth, h = poster.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+let frame = 0;
+renderer.setAnimationLoop(() => {
+  const t = clock.getElapsedTime();
+  if (performance.now() - lastMove > 2500 && !dragging) { targetYaw = Math.sin(t * 0.25) * 0.35; targetPitch = 0.05; }
+  yaw += (targetYaw - yaw) * 0.06; pitch += (targetPitch - pitch) * 0.06;
+  camera.position.set(Math.sin(yaw) * 6.4, 0.4 + pitch * 4, Math.cos(yaw) * 6.4);
+  camera.lookAt(0, 0.6, 0);
+  if (frame++ % 2 === 0) screens.forEach(s => drawScreen(s, t));
+  glow.intensity = 16 + Math.sin(t * 13) * 2 + (Math.random() < 0.02 ? -10 : 0); // 형광등 깜빡임
+  redL.intensity = Math.floor(t * 1.6) % 2 ? 7 : 1;
+  dust.rotation.y = t * 0.02;
+  renderer.render(scene, camera);
+});
+</script>
+<script>
+  // three.js 를 못 불러오면 안내 문구
+  setTimeout(() => { if (!document.querySelector('canvas')) document.getElementById('fallback').style.display = 'grid'; }, 4000);
+</script>
+</body>
+</html>
