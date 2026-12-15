@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>복순GPT | 부산 할매 상담소</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.25.9/babel.min.js"></script>
+  <style>
+    body { font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; word-break: keep-all; }
+    @keyframes bounce3 { 0%, 80%, 100% { transform: translateY(0); opacity: .4 } 40% { transform: translateY(-4px); opacity: 1 } }
+    .dot { animation: bounce3 1.2s infinite }
+    .dot:nth-child(2) { animation-delay: .15s } .dot:nth-child(3) { animation-delay: .3s }
+    @keyframes rise { from { transform: translateY(6px); opacity: 0 } to { transform: none; opacity: 1 } }
+    .rise { animation: rise .2s ease-out }
+  </style>
+</head>
+<body class="bg-[#f6f1e7] text-stone-800">
+  <div id="root"></div>
+  <script type="text/babel">
+    // ========================================
+    // React Hooks
+    // ========================================
+    const { useState, useEffect, useRef } = React;
+
+    // ========================================
+    // ⚙️ 설정 — 키 없음! AI 는 내 서버(/api/chat)만 부른다
+    // ========================================
+    const API_BASE_URL = '/api';
+    const STORAGE_KEY = 'boksun-gpt-chat-v1';
+    const SUGGESTIONS = [
+      '요즘 잠이 안 와요 😪',
+      '오늘 점심 뭐 먹지?',
+      '회사 가기 싫어요…',
+    ];
+    const GREETING = { role: 'assistant', content: '아이고, 왔나! 밥은 묵었나? 🍚\n할매한테 뭐든 털어놔 봐라. 들어주는 건 공짜다 마.' };
+
+    // ========================================
+    // 🎨 Design System Components
+    // ========================================
+    function Button({ variant = 'primary', className = '', children, ...props }) {
+      const v = {
+        primary: 'bg-orange-600 text-white hover:bg-orange-700',
+        ghost: 'text-stone-500 hover:bg-stone-200/60',
+        chip: 'bg-white border border-orange-200 text-orange-800 hover:bg-orange-50',
+      }[variant];
+      return <button className={`rounded-full font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${v} ${className}`} {...props}>{children}</button>;
+    }
+
+    function Avatar() {
+      return <div className="shrink-0 w-9 h-9 rounded-full bg-orange-100 border-2 border-orange-300 grid place-items-center text-lg" aria-hidden="true">👵</div>;
+    }
+
+    // ========================================
+    // 🧩 Chat Components
+    // ========================================
+    function Bubble({ m, typing }) {
+      const mine = m.role === 'user';
+      return (
+        <div className={`flex gap-2 rise ${mine ? 'justify-end' : 'justify-start'}`}>
+          {!mine && <Avatar />}
+          <div className={`max-w-[80%] whitespace-pre-wrap leading-relaxed px-4 py-2.5 rounded-2xl shadow-sm ${mine ? 'bg-orange-600 text-white rounded-br-md' : m.error ? 'bg-red-50 text-red-700 border border-red-200 rounded-bl-md' : 'bg-white rounded-bl-md'}`}>
+            {m.content}{typing && <span className="inline-block w-1.5 h-4 bg-stone-400 ml-0.5 align-middle animate-pulse" />}
+          </div>
+        </div>
+      );
+    }
+
+    function Thinking() {
+      return (
+        <div className="flex gap-2" aria-live="polite" aria-label="복순 할매가 답을 쓰는 중">
+          <Avatar />
+          <div className="bg-white px-4 py-3 rounded-2xl rounded-bl-md shadow-sm flex gap-1">
+            <span className="dot w-2 h-2 rounded-full bg-orange-400" /><span className="dot w-2 h-2 rounded-full bg-orange-400" /><span className="dot w-2 h-2 rounded-full bg-orange-400" />
+          </div>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 📄 Chat Page
+    // ========================================
+    function ChatPage() {
+      const [messages, setMessages] = useState(() => {
+        try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (Array.isArray(s) && s.length) return s; } catch (e) {}
+        return [GREETING];
+      });
+      const [input, setInput] = useState('');
+      const [loading, setLoading] = useState(false);
+      const [typingIdx, setTypingIdx] = useState(-1);
+      const [provider, setProvider] = useState('');
+      const endRef = useRef(null);
+      const inputRef = useRef(null);
+      const busy = loading || typingIdx >= 0;
+
+      useEffect(() => { localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.filter(m => !m.error))); }, [messages]);
+      useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, loading]);
+      useEffect(() => { fetch(`${API_BASE_URL}/health`).then(r => r.json()).then(d => setProvider(d.data?.provider || '')).catch(() => setProvider('서버 연결 안 됨')); }, []);
+
+      // 답이 한 글자씩 타이핑되듯 나오게
+      function typeOut(full) {
+        setMessages(ms => { setTypingIdx(ms.length); return [...ms, { role: 'assistant', content: '' }]; });
+        let i = 0;
+        const timer = setInterval(() => {
+          i += 2;
+          setMessages(ms => { const c = [...ms]; c[c.length - 1] = { role: 'assistant', content: full.slice(0, i) }; return c; });
+          if (i >= full.length) { clearInterval(timer); setTypingIdx(-1); inputRef.current?.focus(); }
+        }, 25);
+      }
+
+      async function send(text) {
+        const content = (text ?? input).trim();
+        if (!content || busy) return; // 답을 기다리는 동안에는 못 보냄 (요금 절약)
+        const next = [...messages.filter(m => !m.error), { role: 'user', content }];
+        setMessages(next);
+        setInput('');
+        setLoading(true);
+        try {
+          const r = await fetch(`${API_BASE_URL}/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })) }),
+          });
+          const d = await r.json();
+          if (!r.ok || !d.success) throw new Error(d.message || '오류');
+          setLoading(false);
+          typeOut(d.data.reply);
+        } catch (e) {
+          setLoading(false);
+          setMessages(ms => [...ms, { role: 'assistant', content: `⚠️ ${e.message || '서버에 연결하지 못했어요.'}`, error: true }]);
+        }
+      }
+
+      function reset() {
+        if (busy) return;
+        if (confirm('대화를 모두 지우고 새로 시작할까요?')) setMessages([GREETING]);
+      }
+
+      const onlyGreeting = messages.length === 1;
+
+      return (
+        <div className="h-[100dvh] flex flex-col max-w-2xl mx-auto">
+          <header className="flex items-center justify-between px-4 py-3 border-b border-stone-300/60 bg-[#f6f1e7]/90 backdrop-blur sticky top-0">
+            <div className="flex items-center gap-2">
+              <span className="text-2xl" aria-hidden="true">👵</span>
+              <div>
+                <h1 className="font-black text-lg leading-tight">복순GPT</h1>
+                <p className="text-xs text-stone-500">부산 영도 복순 할매 상담소 · 언제나 영업 중</p>
+              </div>
+            </div>
+            <Button variant="ghost" className="text-sm px-3 py-1.5" onClick={reset} disabled={busy}>새 대화</Button>
+          </header>
+
+          <main className="flex-1 overflow-y-auto px-4 py-5 space-y-4" aria-live="polite">
+            {messages.map((m, i) => <Bubble key={i} m={m} typing={i === typingIdx} />)}
+            {loading && <Thinking />}
+            {onlyGreeting && !busy && (
+              <div className="pt-2">
+                <p className="text-xs text-stone-500 mb-2 ml-11">이렇게 물어봐도 된다 👇</p>
+                <div className="flex flex-wrap gap-2 ml-11">
+                  {SUGGESTIONS.map(s => <Button key={s} variant="chip" className="px-3 py-1.5 text-sm" onClick={() => send(s)}>{s}</Button>)}
+                </div>
+              </div>
+            )}
+            <div ref={endRef} />
+          </main>
+
+          <form className="px-3 pb-3 pt-2 border-t border-stone-300/60 bg-[#f6f1e7]" onSubmit={e => { e.preventDefault(); send(); }}>
+            <div className="flex items-end gap-2 bg-white rounded-3xl shadow-sm border border-stone-200 pl-4 pr-1.5 py-1.5 focus-within:ring-2 focus-within:ring-orange-300">
+              <textarea ref={inputRef} rows={1} value={input} onChange={e => setInput(e.target.value)} maxLength={1000}
+                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
+                placeholder={busy ? '할매가 답하는 중…' : '할매한테 말 걸어 보기 (Enter 로 보내기)'}
+                aria-label="메시지 입력" className="flex-1 resize-none bg-transparent py-2 focus:outline-none max-h-32" />
+              <Button type="submit" disabled={busy || !input.trim()} className="px-4 py-2" aria-label="보내기">보내기</Button>
+            </div>
+            <p className="text-[11px] text-stone-400 text-center mt-1.5">할매 말은 재미로 들어라. 아프면 꼭 병원 가고. · AI: {provider || '확인 중…'}</p>
+          </form>
+        </div>
+      );
+    }
+
+    // ========================================
+    // 🚀 App
+    // ========================================
+    function App() { return <ChatPage />; }
+
+    // ========================================
+    // Rendering
+    // ========================================
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

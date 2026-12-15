@@ -1,0 +1,16 @@
+{
+  "name": "boksun-gpt",
+  "version": "1.0.0",
+  "description": "부산 사투리 복순 할매와 수다 떠는 나만의 ChatGPT (화면 → 내 서버 → AI API)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
